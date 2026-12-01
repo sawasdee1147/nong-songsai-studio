@@ -43,10 +43,21 @@ story.json (ย่อ):
   สองกลุ่มสว่างสลับกันแบบ sine รอบละ 1.2 วิ (< 2 ครั้ง/วิ ปลอดภัยต่อผู้ไวแสง) ตลอดฉาก
 หมวก/ไฟคาดหัว: ใส่ใน cast หรือ pose ได้เลย -> ส่งถึง kid() ตรงๆ: "hat": "guard" | "helmet", "hatTilt": องศา, "lamp": true
   (lamp ชั้นตาปิดจะวาดแค่ดวงไฟ ไม่วาดลำแสงซ้ำ)
+ฉากใหม่ EP007:
+  "soi_night" ซอยไทยตอนดึก มองยาวไปปลายซอย เสาไฟ 3 ต้น ต้นสุดท้ายมีวงแสงบนพื้น (ใส่ "flicker" -> เสาต้นสุดท้ายวูบดับ)
+     น้องสงสัยหน้าล่างซ้าย {x:60,y:760,w:440} · เงาคน/หุ่นใต้เสาต้นสุดท้าย {x:575,y:780,w:160}
+  "soi_night_dark" ซอยเดียวกัน เสาต้นสุดท้ายดับ
+  "store_inside" / "store_inside_dark" ในร้านสะดวกซื้อสว่าง (ไม่ใช่แบรนด์จริง) กระจกหน้าร้านเห็นซอยมืด (_dark = เสาไฟข้างนอกดับ)
+     ตัวละครข้างนอก: ใส่ "behind_glass": true (หรือตัวเลข 0–1 = ความทึบ ค่าเดิม .85) ใน char -> ถูกตัดให้อยู่ในกรอบกระจก
+     หรี่/เบลอเล็กน้อย + มีเงาสะท้อนและกรอบกระจกทับ · ไกลใต้เสา {x:575,y:715,w:150} · ชิดกระจก {x:600,y:560,w:300}
+     ตัวละครในร้าน (ไม่ใส่ behind_glass) วาดทับกระจกตามปกติ {x:60,y:760,w:440}
+ตัวละครพิเศษ (kid.js): "mannequin": true = หุ่นโชว์เสื้อ (ผิวครีมเรียบ หัวโล้น รอยต่อคอ/ไหล่ ขาตั้งเสา ตาวาดแบบหุ่น
+  eye "side" = มองไปทางอื่น, "norm" = จ้องมาที่คนดู) · "silhouette": true (หรือ hex) = เงาคนดำทึบ ไม่มีหน้า + ขอบแสงจางๆ ให้เห็นบนฉากมืด
+  ทั้งสองแบบไม่กะพริบตาและไม่หายใจ (ยืนนิ่ง)
 ฉากใหม่ EP006: "elevator_pit" (หลุมใต้ลิฟต์มองขึ้น — คู่กับช่างใส่ helmet+lamp ที่ {x:230,y:520,w:620}),
   "lobby_police" (ล็อบบี้กลางคืน ประตูลิฟต์เปิด ไฟตำรวจสาด — ตัวละคร {x:300,y:900,w:460})
 """
-import json, os, shutil, sys, html
+import json, os, re, shutil, sys, html
 import flicker as FL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,6 +82,9 @@ with wave.open(f"{EP}/audio/mix.wav") as w: END = round(w.getnframes() / w.getfr
 
 T = [ln["start"] for ln in TL]; E = [ln["end"] for ln in TL]
 CAST = {"N": {}}; CAST.update(S.get("cast", {}))
+# ฉากที่มีชั้นหน้า (กระจก) — อ่านชื่อจาก const FG = {...} ใน scenes.js
+_fg = re.search(r"^const FG = \{(.*?)^\};", open(f"{ROOT}/tools/story/scenes.js", encoding="utf-8").read(), re.M | re.S)
+FG_BGS = set(re.findall(r"^\s*(\w+):", _fg.group(1), re.M)) if _fg else set()
 H, J = [], []  # html, gsap
 
 def esc(s): return html.escape(s, quote=True)
@@ -136,10 +150,14 @@ for k, (i, sc) in enumerate(scenes):
     a = 0 if k == 0 else T[i] - .05
     b = (T[scenes[k + 1][0]] - .05) if k + 1 < len(scenes) else END
     sid = f"sc{k + 1}"
-    figs = ""
+    figs = ""; figs_g = ""  # figs_g = ตัวละครหลังกระจก (behind_glass)
     for j, c in enumerate(sc.get("chars", [])):
+        bgl = c.get("behind_glass"); still = False
+        op = (bgl if isinstance(bgl, (int, float)) and not isinstance(bgl, bool) else .85) if bgl else 1
         opts = dict(CAST.get(c.get("who", "N"), {})); opts.update(c.get("pose", {}))
-        cid = f"{sid}c{j}"
+        cid = f"{sid}c{j}"; still = bool(opts.get("mannequin") or opts.get("silhouette"))  # หุ่น/เงา: ไม่กะพริบ ไม่หายใจ
+        if still: c = {**c, "blink": False}
+        n0 = len(figs)
         if c.get("peek"):
             ph, off = peek_html(cid, c, opts, c.get("blink", True)); figs += ph
             if c.get("enter", "slide") == "slide":
@@ -152,7 +170,9 @@ for k, (i, sc) in enumerate(scenes):
                  f'<div class="k" data-kid="{esc(json.dumps(opts, ensure_ascii=False))}"></div>'
                  + (f'<div class="k bl" id="{cid}x" data-kid="{esc(json.dumps(blink_opts(opts), ensure_ascii=False))}"></div>' if c.get("blink", True) and opts.get("eye", "norm") not in ("sleep", "blink", "creepy", "laugh", "cool") else "")
                  + '</div>' + (STRAIN.format(id=cid) if c.get("struggle") else "") + '</div>')
-        J.append(f'tl.fromTo("#{cid}b",{{scaleY:1}},{{scaleY:1.02,duration:1.2,yoyo:true,repeat:{max(0, int((b - a) / 1.2))},ease:"sine.inOut",transformOrigin:"50% 100%",immediateRender:false}},{a:.3f});')
+        if bgl:  # ย้ายไปชั้นหลังกระจก: หรี่ + เบลอเล็กน้อย + จาง
+            figs_g += figs[n0:].replace('<div class="ch" ', f'<div class="ch" data-glassy="{op}" ', 1); figs = figs[:n0]
+        if not still: J.append(f'tl.fromTo("#{cid}b",{{scaleY:1}},{{scaleY:1.02,duration:1.2,yoyo:true,repeat:{max(0, int((b - a) / 1.2))},ease:"sine.inOut",transformOrigin:"50% 100%",immediateRender:false}},{a:.3f});')
         if c.get("struggle"):  # ดิ้นเป็นจังหวะ: สั่น 0.6 วิ พัก 0.35 วิ + เส้นเกร็งกะพริบ
             t = max(a, T[i]) + .1
             while t < b - .4:
@@ -160,10 +180,13 @@ for k, (i, sc) in enumerate(scenes):
                          f'tl.set("#{cid}s",{{opacity:1}},{t:.3f});tl.set("#{cid}s",{{opacity:.25}},{t + .6:.3f});')
                 t += .95
         if c.get("enter") == "fade":
-            J.append(f'tl.fromTo("#{cid}",{{opacity:0}},{{opacity:1,duration:.7,ease:"power1.in",immediateRender:false}},{max(a, T[i]):.3f});')
+            J.append(f'tl.fromTo("#{cid}",{{opacity:0}},{{opacity:{op},duration:.7,ease:"power1.in",immediateRender:false}},{max(a, T[i]):.3f});')
         t = a + .9
         while t < b - .3:
             J.append(f'blink("#{cid}x",{t:.3f});'); t += 2.9
+    bgn = sc.get("bg", "cream")
+    if figs_g: figs_g = f'<div class="glass" data-glass="{bgn}">{figs_g}</div>'
+    if figs_g or bgn in FG_BGS: figs = f'{figs_g}<div class="fgw" data-fg="{bgn}"></div>{figs}'
     blanket = '<div class="blanket"></div>' if any(c.get("lying") for c in sc.get("chars", [])) else ""
     dim = f'<div class="dim" id="{sid}d"></div>' if k in FLK else ""
     H.append(f'<div class="L" id="{sid}"><div class="cam"><div class="bgw" data-bg="{sc.get("bg", "cream")}"></div>{figs}{blanket}</div>{dim}</div>')
@@ -251,6 +274,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1B1E2E}
 #root{position:absolute;inset:0;overflow:hidden;font-family:"NST","NS",sans-serif;color:#2B2B2B}
 .L{position:absolute;inset:0;visibility:hidden;overflow:hidden}.cam{position:absolute;inset:0;transform-origin:50% 55%}
 .bgw{position:absolute;inset:0}.ch{position:absolute}.br{position:absolute;inset:0}.k{position:absolute;inset:0}.k svg{width:100%;height:100%}
+.glass,.fgw{position:absolute;inset:0}[data-glassy]{filter:brightness(.62) saturate(.7) blur(1.2px)}
 .bl{visibility:hidden}.dim{position:absolute;inset:0;background:#05060E;opacity:0;pointer-events:none}.js{z-index:10}.flash{position:absolute;inset:0;background:#fff;opacity:0}.redtint{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 35%,rgba(120,10,20,.55) 100%)}.blanket{position:absolute;inset:0}
 .card{position:absolute;left:90px;top:230px;width:900px;padding:28px 40px 24px;border-radius:28px;background:#FFF8EC;border:6px solid #2B2B2B;box-shadow:10px 10px 0 #2B2B2B;opacity:0;z-index:15}
 .card .ck{font-weight:700;font-size:38px}.card .cn{font-weight:900;font-size:130px;line-height:1.05;font-family:"NS","NST"}
@@ -276,6 +300,9 @@ page = f"""<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name
 <script>
 document.querySelectorAll("[data-kid]").forEach(e=>e.innerHTML=kid(JSON.parse(e.dataset.kid)));
 document.querySelectorAll("[data-bg]").forEach(e=>e.innerHTML=(BG[e.dataset.bg]||BG.cream)());
+document.querySelectorAll("[data-fg]").forEach(e=>e.innerHTML=(typeof FG!=="undefined"&&FG[e.dataset.fg])?FG[e.dataset.fg]():"");
+document.querySelectorAll("[data-glass]").forEach(e=>{{const g=typeof GLASS!=="undefined"&&GLASS[e.dataset.glass];if(g)e.style.clipPath=`inset(${{g[1]}}px ${{1080-g[0]-g[2]}}px ${{1920-g[1]-g[3]}}px ${{g[0]}}px)`;}});
+document.querySelectorAll("[data-glassy]").forEach(e=>e.style.opacity=e.dataset.glassy);
 document.querySelectorAll(".blanket").forEach(e=>e.innerHTML=BLANKET);
 window.__timelines=window.__timelines||{{}};
 const tl=gsap.timeline({{paused:true}});window.__timelines["main"]=tl;

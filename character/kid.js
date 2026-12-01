@@ -159,7 +159,8 @@ function hatSvg(t,lamp,tilt){
 }
 // เงาคน (silhouette): ทั้งตัวสีเข้มทึบ ไม่มีหน้า + ขอบแสงจางๆ (rim light) รอบรูปทรง ให้เห็นบนฉากมืด
 // ทำด้วย SVG filter: ขยายขอบ alpha 5px แล้วระบายสีฟ้าอมม่วงจาง วางใต้ตัว (เงาพื้นอยู่นอก filter)
-function silWrap(svg){
+function silWrap(svg,col){
+  svg=svg.split(INK).join(col).replace(/<ellipse cx="120" cy="80" rx="22" ry="10" fill="#fff" opacity=".35"\/>/,"");
   return svg.replace(/<g transform="rotate\(([^)]*)\)">\s*<ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"\/>/,
     (m,r)=>`<defs><filter id="kidSilRim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>`
       +`<feFlood flood-color="#A9B4E8" flood-opacity=".75"/><feComposite in2="d" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="2.2" result="rb"/>`
@@ -207,6 +208,6 @@ function kid({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",a
    <ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"/>
    ${hairBack}${body}${front?"":arms(arm)+joints}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints:""}${push?pushArm(push):""}${extra}</g></svg>`;
   [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
-  if(silhouette) return silWrap(out);
+  if(silhouette) return silWrap(out,SKINS[skin]||skin);
   return out;
 }

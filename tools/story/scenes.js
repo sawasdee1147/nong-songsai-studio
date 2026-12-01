@@ -381,3 +381,164 @@ function pushGlassesPose(t) { // t วินาทีนับจากเริ
            mo: cool ? "smirk" : "smile", arm: push > .02 ? "left" : "down", push: push > .02 ? push : 0, gdy, glint,
            tilt: cool ? -4 * _io(_seg(t, 1.45, 1.7)) : 0 };
 }
+
+// ---------- ซอยไทยตอนดึก มองยาวไปปลายซอย (EP007) ----------
+// ทัศนมิติจริง (เส้นขอบฟ้า y 880, จุดลับตา x 540) — กำแพงปูน/รั้วซ้าย, ตึกแถวขวา (ประตูเหล็กม้วน, ป้ายร้านชำเล็กๆ ไม่มีโลโก้),
+// เสาไฟ 3 ต้นฝั่งขวา + สายไฟระโยงระยาง · ต้นสุดท้าย (ปลายซอย) มีวงแสงบนพื้น ใส่ class el-emlight / el-emglow
+//   -> "flicker" ใน build.py ทำให้ "ไฟเสาต้นสุดท้าย" วูบดับตามจังหวะ (เหมือนไฟฉุกเฉินในลิฟต์) · soi_night_dark = เสาต้นสุดท้ายดับ
+// พื้นที่: ตัวละครหน้า (น้องสงสัย) ล่างซ้าย {x:60, y:760, w:440} · เงาคน/หุ่น ใต้เสาต้นสุดท้าย {x:575, y:780, w:160}
+//   (ยืนในวงแสง เท้า y≈1015; ขยายได้ถึง w 220 ถ้าอยากเห็นชัด) · ชิปนาฬิกา/การ์ด y 230–530 บังท้องฟ้า+สายไฟเท่านั้น
+//   ซับ y 1440+ = พื้นถนนเรียบ
+const _SOI = { HZ: 880, F: 1150, CH: 1.5 };
+const _sp = (X, Y, Z) => [540 + _SOI.F * X / Z, _SOI.HZ + _SOI.F * (_SOI.CH - Y) / Z];
+const _spt = (X, Y, Z) => _sp(X, Y, Z).map(v => v.toFixed(1)).join(" ");
+const _quad = (pts, fill, extra = "") => `<path d="M${pts.map(p => _spt(...p)).join(" L")}Z" fill="${fill}" ${extra}/>`;
+function _soiLamp(Z, on, last) {
+  const I = SC_INK, X = 1.75, top = 6.6, ax = 1.0, ay = 6.0;
+  const [px, py] = _sp(X, 0, Z), [tx, ty] = _sp(X, top, Z), w = Math.max(5, 2300 / Z / 10);
+  const [hx, hy] = _sp(ax, ay, Z), s = 1150 / Z;
+  let o = `<g class="soi-pole"><path d="M${px - w} ${py} L${tx - w * .7} ${ty} H${tx + w * .7} L${px + w} ${py}Z" fill="#4A4F66" stroke="${I}" stroke-width="${Math.max(3, s / 28)}" stroke-linejoin="round"/>
+    <path d="M${px - w * .8} ${py - s * 2.2} H${px + w * .8} M${px - w * .8} ${py - s * 2.25} H${px + w * .8}" stroke="#FFD84D" stroke-width="${Math.max(2, s / 40)}" opacity=".5"/>
+    <path d="M${tx} ${ty + s * .5} Q${tx} ${hy - s * .35} ${hx + s * .15} ${hy}" fill="none" stroke="${I}" stroke-width="${Math.max(4, s / 16)}" stroke-linecap="round"/>
+    <path d="M${tx} ${ty + s * .5} Q${tx} ${hy - s * .35} ${hx + s * .15} ${hy}" fill="none" stroke="#5A6080" stroke-width="${Math.max(1.5, s / 34)}" stroke-linecap="round"/>
+    <path d="M${hx - s * .32} ${hy} Q${hx} ${hy - s * .22} ${hx + s * .32} ${hy}Z" fill="#3A3F58" stroke="${I}" stroke-width="${Math.max(3, s / 30)}" stroke-linejoin="round"/></g>`;
+  const bulb = `<ellipse ${last ? 'class="el-emlight" ' : ""}cx="${hx}" cy="${hy + s * .02}" rx="${s * .25}" ry="${s * .07}" fill="${on ? "#FFE9A8" : "#4F4A3A"}" stroke="${I}" stroke-width="${Math.max(2.5, s / 40)}"/>`;
+  if (!on) return o + bulb;
+  // วงแสงบนพื้น (วงกลมรัศมี R เมตรรอบจุดใต้ดวงไฟ แปลงเป็นทัศนมิติ) + ลำแสงจางๆ + แสงฟุ้งรอบดวงไฟ
+  const pool = (R) => { let d = ""; for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; d += (k ? " L" : "M") + _spt(ax - .2 + R * Math.cos(a), 0, Z + R * .85 * Math.sin(a)); } return d + "Z"; };
+  const [gl, gy] = _sp(ax - 2.4, 0, Z), [gr] = _sp(ax + 1.9, 0, Z);
+  // ต้นสุดท้าย: ลำแสง + วงแสงชัด · ต้นอื่น: แค่ฟุ้งรอบดวงไฟ + วงแสงจางเล็ก (ไม่แย่งสายตาจากปลายซอย)
+  const glow = last ? `<path d="M${hx - s * .22} ${hy} L${gl} ${gy} L${gr} ${gy} L${hx + s * .22} ${hy}Z" fill="#FFF3C4" opacity=".13"/>
+    <path d="${pool(2.3)}" fill="#FFE9A8" opacity=".16"/><path d="${pool(1.3)}" fill="#FFE9A8" opacity=".2"/>
+    <circle cx="${hx}" cy="${hy + 2}" r="${s * .55}" fill="#FFF3C4" opacity=".28"/>`
+    : `<path d="${pool(1.1)}" fill="#FFE9A8" opacity=".06"/><circle cx="${hx}" cy="${hy + 2}" r="${s * .4}" fill="#FFF3C4" opacity=".12"/>`;
+  return (last ? `<g class="el-emglow">${glow}</g>` : glow) + o + bulb;
+}
+function SOI_NIGHT(lastOn = true, opt = {}) {
+  const I = SC_INK, ZE = 24, ZN = 1.2, W = 1.9;
+  const poles = [12, 7.5, 4.4]; // ไกล -> ใกล้ (ต้นแรกในอาร์เรย์ = ต้นสุดท้ายปลายซอย)
+  // ตึกแถวขวา: ห้องละ 4 ม. ประตูเหล็กม้วน
+  let shops = "";
+  for (let z = ZE; z > ZN + 1; z -= 4) {
+    const z2 = Math.max(ZN, z - 4);
+    shops += _quad([[W, 0, z], [W, 3.1, z], [W, 3.1, z2], [W, 0, z2]], "#2C3150", `stroke="${I}" stroke-width="${Math.max(3, 60 / z)}"`);
+    shops += _quad([[W, .05, z - .4], [W, 2.6, z - .4], [W, 2.6, z2 + .4], [W, .05, z2 + .4]], "#3A4062", `stroke="${I}" stroke-width="${Math.max(2, 40 / z)}"`);
+    let ln = ""; for (let y = .35; y < 2.6; y += .32) ln += `M${_spt(W, y, z - .4)} L${_spt(W, y, z2 + .4)} `;
+    shops += `<path d="${ln}" stroke="#2A2F4A" stroke-width="${Math.max(1.5, 22 / z)}"/>`;
+  }
+  const upper = _quad([[W, 3.1, ZE], [W, 7.2, ZE], [W, 7.2, ZN], [W, 3.1, ZN]], "#262B47", `stroke="${I}" stroke-width="8"`);
+  let wins = ""; for (let z = ZE - 1.2; z > ZN + 1; z -= 4)
+    wins += _quad([[W, 4.0, z], [W, 5.6, z], [W, 5.6, z - 1.6], [W, 4.0, z - 1.6]], z > 14 && z < 19 ? "#FFD84D" : "#1C2036", `stroke="${I}" stroke-width="${Math.max(2, 50 / z)}"`);
+  // ป้ายร้านชำแบบยื่นออกมา (หันหน้าเข้ากล้อง) — ไม่มีโลโก้/ยี่ห้อ
+  const sg = (z, t, lit) => { const [x1, y1] = _sp(W - .9, 3.0, z), [x2, y2] = _sp(W - .05, 2.35, z), fs = (y2 - y1) * .52;
+    return `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="${fs * .25}" fill="${lit ? "#FFF3D6" : "#4A4F66"}" stroke="${I}" stroke-width="${Math.max(3, 70 / z)}"/>
+      ${lit ? `<rect x="${x1 - fs * .4}" y="${y1 - fs * .4}" width="${x2 - x1 + fs * .8}" height="${y2 - y1 + fs * .8}" rx="${fs}" fill="#FFF3D6" opacity=".14"/>` : ""}
+      <text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + fs * .36}" text-anchor="middle" font-family="NST" font-weight="900" font-size="${fs}" fill="${lit ? "#B04A3A" : "#2C3150"}">${t}</text>`; };
+  // กำแพงปูน/รั้วซ้าย (สูง 2.1 ม.) + เสารั้วทุก 2.5 ม. + บ้าน/ต้นไม้หลังรั้ว
+  let posts = ""; for (let z = ZE; z > ZN; z -= 2.5) posts += `M${_spt(-W, 0, z)} L${_spt(-W, 2.25, z)} `;
+  const back = _quad([[-W - 2.5, 0, ZE], [-W - 2.5, 6.5, ZE], [-W - 2.5, 6.5, ZN], [-W - 2.5, 0, ZN]], "#1E2238");
+  // พุ่มไม้หลังรั้ว: ก้อนกลมซ้อนกันสีทึบ ไม่มีเส้นขอบ (กันดูเป็นวงแหวน)
+  const trees = `<g fill="#15182A">${[[16, 3.6, 1.6], [13, 3.2, 1.3], [9, 3.4, 1.5], [6.5, 3.0, 1.2], [4.5, 3.3, 1.3]].map(([z, y, r]) => { const [x, yy] = _sp(-W - .9, y, z); return `<circle cx="${x}" cy="${yy}" r="${1150 / z * r}"/><circle cx="${x + 1150 / z * .9}" cy="${yy + 1150 / z * .5}" r="${1150 / z * r * .8}"/>`; }).join("")}</g>`;
+  const wall = _quad([[-W, 0, ZE], [-W, 2.1, ZE], [-W, 2.1, ZN], [-W, 0, ZN]], "#3B3F57", `stroke="${I}" stroke-width="8" stroke-linejoin="round"`)
+    + _quad([[-W, 2.1, ZE], [-W, 2.3, ZE], [-W, 2.3, ZN], [-W, 2.1, ZN]], "#4A4F6A", `stroke="${I}" stroke-width="6"`)
+    + `<path d="${posts}" stroke="#2C3048" stroke-width="7"/>`
+    + `<path d="M${_spt(-W, .9, 9)} q30 40 10 110 M${_spt(-W, 1.4, 4)} q60 70 20 220" fill="none" stroke="#2C3048" stroke-width="6" stroke-linecap="round"/>`;
+  // ถนน + ทางเท้า + ท่อระบายน้ำ
+  const road = _quad([[-W, 0, ZE], [W, 0, ZE], [W, 0, ZN], [-W, 0, ZN]], "#2A2638")
+    + _quad([[1.35, 0, ZE], [W, 0, ZE], [W, 0, ZN], [1.35, 0, ZN]], "#332E44")
+    + `<path d="M${_spt(1.35, 0, ZE)} L${_spt(1.35, 0, ZN)} M${_spt(-1.6, 0, ZE)} L${_spt(-1.6, 0, ZN)}" stroke="${I}" stroke-width="6"/>`
+    + [3, 5, 9, 15].map(z => _quad([[-1.85, 0, z + .35], [-1.62, 0, z + .35], [-1.62, 0, z], [-1.85, 0, z]], "#1B1826")).join("")
+    + `<path d="M${_spt(-.4, 0, 2.6)} q40 -6 90 4 M${_spt(.5, 0, 6)} q24 -3 50 2" fill="none" stroke="#3A344C" stroke-width="7" stroke-linecap="round"/>`;
+  const end = _quad([[-W - 2.5, 0, ZE], [-W - 2.5, 6.5, ZE], [W, 7.2, ZE], [W, 0, ZE]], "#141627", `stroke="${I}" stroke-width="5"`);
+  // สายไฟระโยงระยางระหว่างยอดเสา (ห้อยโค้ง)
+  const tops = poles.map(z => _sp(1.75, 6.4, z)), farTop = _sp(1.75, 6.4, ZE), nearTop = [1180, -60];
+  const chain = [farTop, ...tops, nearTop]; let wires = "";
+  for (const [dy, sag] of [[0, 30], [14, 55], [30, 80], [-10, 18]]) for (let k = 0; k < chain.length - 1; k++) {
+    const [a, b] = [chain[k], chain[k + 1]], sc = (b[1] - a[1] < 0 ? 1 : .5) * (1 + k);
+    wires += `M${a[0]} ${a[1] + dy * (k + 1) / 3} Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + sag * sc} ${b[0]} ${b[1] + dy * (k + 2) / 3} `;
+  }
+  const cross = `M${_spt(1.75, 6.2, 7.5)} Q${_spt(0, 5.0, 9)} ${_spt(-W - 1, 5.6, 10)} M${_spt(1.75, 6.0, 4.4)} Q${_spt(0, 4.6, 4.8)} -40 260`;
+  const stars = [[120, 140], [330, 90], [610, 170], [880, 120], [990, 300], [200, 420], [760, 330]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#C9CED8" opacity=".5"/>`).join("");
+  return _sv(`<rect width="1080" height="1920" fill="#191C31"/>${stars}
+  <circle cx="540" cy="${_SOI.HZ}" r="420" fill="#2E3553" opacity=".35"/>
+  ${back}${trees}${end}${upper}${wins}${shops}${wall}${road}
+  <g stroke-linejoin="round">${_soiLamp(poles[0], lastOn, true)}${_soiLamp(poles[1], true, false)}</g>
+  ${sg(9.5, "ร้านชำ", true)}${sg(17, "ซ่อม", false)}
+  ${_soiLamp(poles[2], true, false)}
+  <path d="${wires}${cross}" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/>
+  ${opt.vignette === false ? "" : `<path fill-rule="evenodd" d="M0 0 H1080 V1920 H0Z M540 300 A720 1000 0 1 0 540.1 300Z" fill="#05060B" opacity=".35"/>`}`);
+}
+
+// ---------- ในร้านสะดวกซื้อสว่าง มองออกกระจกหน้าร้านไปเห็นซอยมืด (EP007) ----------
+// ร้านทั่วไป ไม่ใช่แบรนด์จริง (ไม่มีโลโก้ ไม่ใช้สีประจำแบรนด์) — ผนัง/พื้นขาวเทา ไฟนีออน ชั้นวางของสองข้าง ตู้แช่ซ้าย
+// กระจกบานใหญ่ด้านหน้า (STORE_GLASS = [x, y, w, h]) มองเห็น "ซอยเดียวกับ soi_night" (เสาต้นสุดท้ายมี class el-emlight -> flicker ได้)
+// ตัวละครนอกกระจก: ใส่ "behind_glass": true ใน char -> build.py ตัดให้อยู่ในกรอบกระจก + หรี่/จาง + วาดเงาสะท้อนกระจกและกรอบอะลูมิเนียมทับ
+//   แนะนำ: ไกลใต้เสาไฟ {x:575, y:715, w:150} · ยืนชิดกระจก {x:600, y:560, w:300}
+// ตัวละครในร้าน (ไม่ใส่ behind_glass): หน้ากระจก ล่างซ้าย {x:60, y:760, w:440} · ซับ y 1440+ = พื้นกระเบื้องเรียบ
+const STORE_GLASS = [190, 330, 700, 880];
+const GLASS = { store_inside: STORE_GLASS, store_inside_dark: STORE_GLASS };
+function _storeOutside(lastOn) { // ซอยด้านนอก ย่อส่วนเข้ากรอบกระจก (viewBox ตัดเฉพาะช่วงปลายซอย)
+  const [x, y, w, h] = STORE_GLASS, vw = 560, vh = vw * h / w;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${660 - vw / 2} ${930 - vh * .55} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">
+    ${SOI_NIGHT(lastOn, { vignette: false }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
+}
+function STORE_INSIDE(lastOn = true) {
+  const I = SC_INK, [gx, gy, gw, gh] = STORE_GLASS, gb = gy + gh;
+  const item = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="${I}" stroke-width="4"/>`;
+  const PAL = ["#7FD6C2", "#FFD84D", "#9ED8FF", "#F2A7B6", "#C9B8F0", "#FFB38A", "#B8E08A", "#F4F5F8"];
+  // ชั้นวางของในทัศนมิติ (ผนังข้าง) — side -1 = ซ้าย, 1 = ขวา
+  const shelf = (side) => { let o = ""; const x0 = side < 0 ? 0 : 1080, x1 = side < 0 ? gx - 20 : gx + gw + 20;
+    const yTop = k => 260 + k * 0, rows = [420, 620, 820, 1020, 1220];
+    o += `<path d="M${x0} 120 L${x1} ${gy - 40} V${gb + 40} L${x0} 1620Z" fill="#E4E7ED" stroke="${I}" stroke-width="8" stroke-linejoin="round"/>`;
+    rows.forEach((ry, r) => {
+      const yn = ry + (ry - 900) * .55, yf = gy - 40 + (ry - 260) / (1220 - 260) * (gh + 80) * .98; // ใกล้ (ขอบจอ) / ไกล (ข้างกระจก)
+      const n = 7; for (let k = 0; k < n; k++) { const f0 = k / n, f1 = (k + .8) / n, xa = x0 + (x1 - x0) * f0, xb = x0 + (x1 - x0) * f1;
+        const ya = yn + (yf - yn) * f0, yb = yn + (yf - yn) * f1, hh = (110 - 70 * f0) * (side ? 1 : 1);
+        o += `<path d="M${xa} ${ya} L${xb} ${yb} L${xb} ${yb - hh * (1 - .55 * f1)} L${xa} ${ya - hh * (1 - .55 * f0)}Z" fill="${PAL[(k * 3 + r * 5 + (side > 0 ? 2 : 0)) % PAL.length]}" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>`; }
+      o += `<path d="M${x0} ${yn + 10} L${x1} ${yf + 4}" stroke="${I}" stroke-width="12" stroke-linecap="round"/><path d="M${x0} ${yn + 10} L${x1} ${yf + 4}" stroke="#B8BDC9" stroke-width="5" stroke-linecap="round"/>`;
+    });
+    return o; };
+  return _sv(`<rect width="1080" height="1920" fill="#F2F3F5"/>
+  <!-- เพดาน + ไฟนีออน -->
+  <path d="M0 0 H1080 V120 L${gx + gw + 20} ${gy - 40} H${gx - 20} L0 120Z" fill="#E9EBEF" stroke="${I}" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="${I}" stroke-width="6">${[[150, 30, 300], [630, 30, 300], [330, 200, 180], [570, 200, 180]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${y > 100 ? 26 : 38}" rx="12" fill="#FFFFFF"/>`).join("")}</g>
+  <circle cx="540" cy="140" r="420" fill="#FFFFFF" opacity=".35"/>
+  <!-- ผนังหน้าร้าน + กระจกบานใหญ่ (ด้านนอกคือซอยมืด) -->
+  <rect x="${gx - 20}" y="${gy - 40}" width="${gw + 40}" height="${gh + 80}" fill="#D9DCE3" stroke="${I}" stroke-width="8"/>
+  <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#191C31"/>
+  ${_storeOutside(lastOn)}
+  ${shelf(-1)}${shelf(1)}
+  <!-- พื้นกระเบื้อง -->
+  <path d="M0 1620 L${gx - 20} ${gb + 40} H${gx + gw + 20} L1080 1620 V1920 H0Z" fill="#DADDE3" stroke="${I}" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#C4C8D0" stroke-width="5" fill="none">${[0, 1, 2, 3, 4, 5, 6].map(k => { const xf = gx - 20 + (gw + 40) * k / 6; return `M${xf} ${gb + 40} L${-300 + 1680 * k / 6} 1920`; }).join(" ")}
+    ${[1300, 1420, 1580, 1780].map(y => `M0 ${y} H1080`).join(" ")}</g>
+  <path d="M${gx + 40} ${gb + 60} L${gx - 120} 1920 H${gx + gw + 120} L${gx + gw - 40} ${gb + 60}Z" fill="#FFFFFF" opacity=".25"/>`);
+}
+// ชั้นหน้า (วาดทับตัวละคร behind_glass แต่อยู่ใต้ตัวละครในร้าน): เงาสะท้อนกระจก + กรอบอะลูมิเนียม + ราวจับประตู
+function STORE_GLASS_FRONT() {
+  const I = SC_INK, [gx, gy, gw, gh] = STORE_GLASS, mid = gx + gw / 2;
+  return _sv(`<g opacity=".22" fill="#E8F4FF">
+    <path d="M${gx + 40} ${gy + gh} L${gx + 250} ${gy} H${gx + 320} L${gx + 110} ${gy + gh}Z"/>
+    <path d="M${gx + 160} ${gy + gh} L${gx + 370} ${gy} H${gx + 395} L${gx + 185} ${gy + gh}Z"/>
+    <path d="M${mid + 120} ${gy + gh} L${mid + 300} ${gy} H${mid + 340} L${mid + 160} ${gy + gh}Z"/></g>
+  <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="#BFD8EE" opacity=".08"/>
+  <g stroke="${I}" stroke-width="8" stroke-linejoin="round">
+    <rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke-width="10"/>
+    <rect x="${mid - 9}" y="${gy}" width="18" height="${gh}" fill="#C9CED8"/>
+    <rect x="${gx}" y="${gy + gh - 120}" width="${gw}" height="16" fill="#C9CED8"/>
+    <rect x="${mid - 52}" y="${gy + gh * .42}" width="20" height="200" rx="10" fill="#E4E7ED"/>
+    <rect x="${mid + 32}" y="${gy + gh * .42}" width="20" height="200" rx="10" fill="#E4E7ED"/></g>
+  <text x="${mid - 170}" y="${gy + gh - 150}" text-anchor="middle" font-family="NST" font-weight="900" font-size="34" fill="#FFFFFF" opacity=".55">ดึง</text>
+  <text x="${mid + 170}" y="${gy + gh - 150}" text-anchor="middle" font-family="NST" font-weight="900" font-size="34" fill="#FFFFFF" opacity=".55">เปิด 24 ชม.</text>`);
+}
+// FG = ชั้นหน้าของฉาก (build.py วาดทับตัวละคร behind_glass) — คีย์ใน FG ต้องเขียนบรรทัดละชื่อ (build.py อ่านชื่อด้วย regex)
+const FG = {
+  store_inside: () => STORE_GLASS_FRONT(),
+  store_inside_dark: () => STORE_GLASS_FRONT(),
+};
+Object.assign(BG, {
+  soi_night: () => SOI_NIGHT(true),         // ซอยดึก เสาไฟ 3 ต้น ต้นสุดท้ายมีวงแสง (flicker ได้)
+  soi_night_dark: () => SOI_NIGHT(false),   // ซอยเดียวกัน เสาต้นสุดท้ายดับ ปลายซอยมืด
+  store_inside: () => STORE_INSIDE(true),   // ในร้านสะดวกซื้อสว่าง กระจกหน้าร้านเห็นซอยมืด (เสาไกลติด)
+  store_inside_dark: () => STORE_INSIDE(false), // เหมือนกัน แต่เสาไฟข้างนอกดับ
+});
