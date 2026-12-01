@@ -1,32 +1,8 @@
 {
  "next": "เรื่องใหม่",
  "cast": {
-  "S": {
-   "skin": "#12142A",
-   "hair": "bald",
-   "hairColor": "#12142A",
-   "top": "#12142A",
-   "gl": "none",
-   "ah": "none",
-   "eye": "norm",
-   "brow": "none",
-   "mo": "flat",
-   "pocket": false,
-   "strings": false
-  },
-  "M": {
-   "skin": "#F2E6D0",
-   "hair": "bald",
-   "hairColor": "#F2E6D0",
-   "top": "#B04A6A",
-   "gl": "none",
-   "ah": "none",
-   "eye": "side",
-   "brow": "none",
-   "mo": "flat",
-   "pocket": false,
-   "strings": false
-  }
+  "S": {"silhouette": true},
+  "M": {"mannequin": true, "top": "#B04A6A", "eye": "side", "brow": "none", "mo": "flat"}
  },
  "mood": "dark",
  "lines": [
@@ -34,42 +10,42 @@
    "cap": "*ห้าทุ่มห้าสิบ* ซอยมืด มีใครจ้องคุณอยู่!",
    "clock": {"t": "23:50", "s": "ห้าทุ่มห้าสิบ"},
    "scene": {
-    "bg": "street_night",
+    "bg": "soi_night",
     "push": 1.06,
     "chars": [
-     {"who": "S", "x": 660, "y": 930, "w": 240, "pose": {"eye": "norm", "mo": "flat"}},
-     {"who": "N", "x": 140, "y": 880, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
+     {"who": "S", "x": 575, "y": 780, "w": 160},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
     ]
    }
   },
   {
    "cap": "คุณเพิ่งออกจาก*เซเว่น* แล้ว*ขนลุกซู่!*",
    "scene": {
-    "bg": "street_night",
-    "push": 1.12,
+    "bg": "soi_night",
+    "push": 1.14,
     "chars": [
-     {"who": "N", "x": 200, "y": 760, "w": 560, "pose": {"eye": "shock", "brow": "worry", "mo": "o", "ah": "zig", "gl": "askew", "arm": "cover"}}
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "worry", "mo": "o", "ah": "zig", "gl": "askew", "arm": "cover"}}
     ]
    }
   },
   {
    "cap": "ปลายซอยมี*เงาคน* ยืนนิ่ง!",
    "scene": {
-    "bg": "dark",
-    "push": 1.1,
+    "bg": "soi_night",
+    "push": 1.3,
     "chars": [
-     {"who": "S", "x": 230, "y": 520, "w": 620, "enter": "fade", "pose": {"eye": "norm", "mo": "flat"}}
+     {"who": "S", "x": 575, "y": 780, "w": 220, "enter": "fade"}
     ]
    }
   },
   {
    "cap": "ท่าทางเหมือน*หันมามองคุณ!*",
    "scene": {
-    "bg": "street_night",
-    "push": 1.14,
+    "bg": "soi_night",
+    "push": 1.12,
     "chars": [
-     {"who": "S", "x": 660, "y": 930, "w": 240, "pose": {"eye": "norm", "mo": "flat"}},
-     {"who": "N", "x": 100, "y": 800, "w": 500, "pose": {"eye": "side", "brow": "worry", "mo": "wobble", "ah": "droop", "arm": "cover"}}
+     {"who": "S", "x": 575, "y": 780, "w": 190},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "wobble", "ah": "droop", "arm": "cover"}}
     ]
    }
   },
@@ -89,13 +65,25 @@
    "cap": "อย่า*หันไปเผชิญหน้า!*",
    "rule": true,
    "scene": {
-    "bg": "street_night",
+    "bg": "soi_night",
     "push": 1.08,
     "chars": [
-     {"who": "N", "x": 300, "y": 760, "w": 460, "pose": {"eye": "norm", "brow": "worry", "mo": "flatlow", "ah": "!", "arm": "up"}}
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "norm", "brow": "worry", "mo": "flatlow", "ah": "!", "arm": "up"}}
     ]
    },
    "sfx": ["pop"]
+  },
+  {
+   "cap": "เงานั้น*ขยับนิดหนึ่ง!*",
+   "scene": {
+    "bg": "soi_night",
+    "push": 1.26,
+    "shake": true,
+    "chars": [
+     {"who": "S", "x": 575, "y": 780, "w": 210},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "shock", "mo": "o", "ah": "zig", "gl": "askew", "arm": "cover"}}
+    ]
+   }
   },
   {
    "cap": "ไปที่*สว่าง* ที่*มีคน*ก่อน!",
@@ -113,16 +101,28 @@
    "cap": "*ถอดหูฟัง!* *เก็บมือถือ!*",
    "rule": true,
    "scene": {
-    "bg": "street_night",
+    "bg": "soi_night",
     "push": 1.1,
     "chars": [
-     {"who": "N", "x": 300, "y": 760, "w": 460, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "point"}}
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "point"}}
     ]
    },
    "sfx": ["pop"]
   },
   {
-   "cap": "เพราะที่*ไทเป* คนเล่นเกมข้ามถนน…",
+   "cap": "*ไฟเสาต้นสุดท้าย* เริ่มกะพริบ!",
+   "scene": {
+    "bg": "soi_night",
+    "push": 1.18,
+    "flicker": 1.5,
+    "chars": [
+     {"who": "S", "x": 575, "y": 780, "w": 190},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "o", "ah": "?", "arm": "down"}}
+    ]
+   }
+  },
+  {
+   "cap": "ที่*ไทเป* เคยมีคนแต่งตัวตลก…",
    "scene": {
     "bg": "cream",
     "push": 1.04,
@@ -132,9 +132,9 @@
    }
   },
   {
-   "cap": "เห็น*ตัวตลก*เดินสวน *ไม่ถึงครึ่ง!*",
+   "cap": "เดินสวนคนเล่นเกม แต่*เห็นไม่ถึงครึ่ง!*",
    "card": {
-    "k": "คนเล่นเกมเห็นตัวตลกเดินสวน (ข้ามถนนที่ไทเป)",
+    "k": "คนเล่นเกมเห็นคนแต่งตัวตลกเดินสวน (สังเกตตอนข้ามถนนที่ไทเป)",
     "n": "45.7",
     "u": "%",
     "src": "Chen & Pai 2018 · BMC Public Health"
@@ -148,83 +148,86 @@
    }
   },
   {
-   "cap": "แต่*ไฟเสาต้นสุดท้าย* วูบดับ!",
+   "cap": "แล้ว*ไฟเสา*ก็วูบดับ! ซอยมืดสนิท!",
    "scene": {
-    "bg": "street_night",
+    "bg": "soi_night",
     "push": 1.16,
     "shake": true,
     "flicker": 2.5,
     "chars": [
-     {"who": "N", "x": 300, "y": 760, "w": 460, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
+     {"who": "S", "x": 575, "y": 780, "w": 190},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
     ]
    }
   },
   {
-   "cap": "ซอยมืดสนิท! *เงานั้นขยับมาไหม?*",
+   "cap": "*เงานั้น*ขยับเข้ามาไหม?",
    "scene": {
-    "bg": "dark",
-    "push": 1.2,
+    "bg": "soi_night_dark",
+    "push": 1.22,
     "chars": [
-     {"who": "S", "x": 130, "y": 460, "w": 820, "enter": "fade", "pose": {"eye": "norm", "mo": "flat"}}
+     {"who": "S", "x": 575, "y": 780, "w": 220, "enter": "fade"},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "worry", "mo": "wobble", "ah": "zig", "arm": "cover"}}
     ]
    }
   },
   {
    "cap": "คุณรีบกลับเข้า*เซเว่นที่สว่าง!*",
    "scene": {
-    "bg": "cream",
+    "bg": "store_inside",
     "push": 1.08,
     "chars": [
-     {"who": "N", "x": 300, "y": 800, "w": 460, "pose": {"eye": "side", "brow": "worry", "mo": "o", "ah": "zig", "arm": "point", "tilt": -6}}
+     {"who": "S", "x": 575, "y": 715, "w": 150, "behind_glass": true},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "o", "ah": "zig", "arm": "point", "tilt": -6}}
     ]
    }
   },
   {
    "cap": "คุณมองผ่านกระจก *มันยังจ้องไม่เลิก!*",
    "scene": {
-    "bg": "street_night",
+    "bg": "store_inside_dark",
     "push": 1.12,
     "chars": [
-     {"who": "S", "x": 660, "y": 930, "w": 240, "pose": {"eye": "norm", "mo": "flat"}},
-     {"who": "N", "x": 100, "y": 800, "w": 500, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
+     {"who": "S", "x": 575, "y": 715, "w": 150, "behind_glass": true},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
     ]
    }
   },
   {
    "cap": "*นักวิจัยพบว่า* ตอนมองไม่ชัด…",
    "scene": {
-    "bg": "cream",
+    "bg": "store_inside",
     "push": 1.04,
     "chars": [
-     {"who": "N", "x": 300, "y": 800, "w": 460, "pose": {"eye": "up", "brow": "up", "mo": "o", "ah": "?", "arm": "chin", "front": true}}
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "up", "brow": "up", "mo": "o", "ah": "?", "arm": "chin", "front": true}}
     ]
    }
   },
   {
    "cap": "สมองเดาไว้ก่อน ว่า*เขามองมาที่เรา!*",
    "card": {
-    "k": "ตาที่เบลอ ถูกรับรู้ว่ามองมาที่เรา",
-    "n": "มากกว่า",
-    "u": "ความจริง",
+    "k": "ตาที่เบลอ สมองรับรู้ว่าหันมาหาเรา",
+    "n": "เกินจริง",
+    "u": "",
     "src": "Mareschal, Calder & Clifford 2013 · Current Biology"
    },
    "scene": {
-    "bg": "cream",
+    "bg": "store_inside",
     "push": 1.08,
     "chars": [
-     {"who": "N", "x": 300, "y": 900, "w": 460, "pose": {"eye": "spark", "brow": "none", "mo": "grin", "ah": "!", "arm": "point"}}
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "spark", "brow": "none", "mo": "grin", "ah": "!", "arm": "point"}}
     ]
    }
   },
   {
    "cap": "แต่*ไฟเสากลับมาติด!* มันคือ*หุ่นโชว์เสื้อ!*",
    "scene": {
-    "bg": "street_night",
+    "bg": "store_inside",
     "push": 1.14,
     "shake": true,
     "chars": [
-     {"who": "M", "x": 360, "y": 560, "w": 620, "pose": {"eye": "side", "mo": "flat"}},
-     {"who": "N", "x": 0, "y": 1020, "w": 380, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
+     {"who": "M", "x": 575, "y": 715, "w": 190, "behind_glass": true},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
     ]
    },
    "sfx": ["pop"]
@@ -235,7 +238,7 @@
     "bg": "cream",
     "push": 1.06,
     "chars": [
-     {"who": "M", "x": 160, "y": 500, "w": 760, "pose": {"eye": "side", "mo": "flat"}}
+     {"who": "M", "x": 160, "y": 500, "w": 760}
     ]
    }
   },
@@ -252,11 +255,11 @@
   {
    "cap": "คุณหัวเราะโล่งใจ แล้ว*เหลือบมองอีกที…*",
    "scene": {
-    "bg": "street_night",
+    "bg": "store_inside",
     "push": 1.06,
     "chars": [
-     {"who": "M", "x": 660, "y": 930, "w": 240, "pose": {"eye": "side", "mo": "flat"}},
-     {"who": "N", "x": 140, "y": 880, "w": 440, "pose": {"eye": "laugh", "brow": "none", "mo": "grin", "arm": "belly", "tilt": -6, "front": true}}
+     {"who": "M", "x": 575, "y": 715, "w": 150, "behind_glass": true},
+     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "laugh", "brow": "none", "mo": "grin", "arm": "belly", "tilt": -6, "front": true}}
     ]
    }
   },
