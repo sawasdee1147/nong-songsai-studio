@@ -13,7 +13,7 @@ function pushArm(p){
 
 const INK="#2B2B2B", CHEEK="#FF9AA2", YEL="#FFD84D";
 // สีที่เปลี่ยนได้ต่อตัวละคร (ค่าเริ่มต้น = น้องสงสัย) — kid() ตั้งค่าชั่วคราวระหว่างวาด
-let SKIN="#FFE0C2", HAIR="#2B2B2B", HOOD="#FF8C69", HOODD="#E0704F";
+let SKIN="#FFE0C2", HAIR="#2B2B2B", HOOD="#FF8C69", HOODD="#E0704F", ARMC="", MANQ=false;
 const SKINS={nong:"#FFE0C2", light:"#FBE6D3", tan:"#E2A874", dark:"#A8704A", ghost:"#E4E6EE"};
 function shade(hex,f){const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return "#"+c.map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,"0")).join("");}
 // ทรงผม (ด้านหน้า, ด้านหลัง) — "nong" คือทรงของน้องสงสัย
@@ -30,7 +30,15 @@ const HAIRS={
 
 const EY=152, L=118, R=182;
 function star(x,y){let p="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,r=i%2?9:22;p+=`${x+r*Math.cos(a)},${y+r*Math.sin(a)} `}return `<polygon points="${p}" fill="${YEL}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`}
+// ตาหุ่นโชว์ (mannequin): ตาวาดแบบหุ่น ขอบอัลมอนด์ขาว ม่านตาเทาเข้ม ไม่มีประกาย — "side" = เหลือบไปทางอื่น, "norm" = จ้องตรงมาที่คนดู
+function mqEyes(t){
+  const dx=t==="side"?-9:t==="up"?0:0, dy=t==="side"?-1:t==="up"?-5:0;
+  return [L,R].map(x=>`<path d="M${x-19} ${EY} Q${x} ${EY-15} ${x+19} ${EY} Q${x} ${EY+13} ${x-19} ${EY}Z" fill="#FBF8F2" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`
+    +`<circle cx="${x+dx}" cy="${EY+dy}" r="${t==="norm"?8.5:7.5}" fill="#3A3F52"/><circle cx="${x+dx}" cy="${EY+dy}" r="3.5" fill="${INK}"/>`
+    +`<path d="M${x-21} ${EY-6} Q${x} ${EY-21} ${x+21} ${EY-6}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`).join("");
+}
 function eyes(t){
+  if(MANQ&&["norm","side","up","creepy"].includes(t)) return mqEyes(t==="creepy"?"norm":t);
   const dot=(x,dx=0,dy=0)=>`<ellipse cx="${x+dx}" cy="${EY+dy}" rx="11" ry="14" fill="${INK}"/><circle cx="${x+dx+4}" cy="${EY+dy-5}" r="4" fill="#fff"/>`;
   const arc=(x,up=true)=>`<path d="M${x-14} ${EY+(up?4:-2)} Q${x} ${EY+(up?-12:10)} ${x+14} ${EY+(up?4:-2)}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
   switch(t){
@@ -45,6 +53,7 @@ function eyes(t){
     case "sad": return dot(L,0,3)+dot(R,0,3);
     case "sleep": return eyes("blink");
     case "creepy": return [L,R].map(x=>`<circle cx="${x}" cy="${EY}" r="15" fill="${INK}"/>`).join("");
+    case "none": return "";
     case "blink": return arc(L,false)+arc(R,false); // ตาปิด (กะพริบ) วาดใต้ชั้นแว่นตามลำดับเดิม
     default: return dot(L)+dot(R);
   }
@@ -81,6 +90,7 @@ function brows(t){
 }
 function mouth(t){
   switch(t){
+    case "none": return "";
     case "o": return `<ellipse cx="150" cy="192" rx="7" ry="8" fill="${INK}"/>`;
     case "smirk": return `<path d="M136 190 Q156 200 168 184" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
     case "shock": return `<ellipse cx="150" cy="196" rx="13" ry="16" fill="${INK}"/><ellipse cx="150" cy="205" rx="7" ry="5" fill="#FF7B8A"/>`;
@@ -102,7 +112,7 @@ function ahoge(t){
   return p("M128 18 C126 -12 178 -14 178 14 C178 34 152 32 152 48");
 }
 function arms(t){
-  const sleeve=d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${HOOD}" stroke-width="13" stroke-linecap="round"/>`;
+  const sleeve=d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${ARMC||HOOD}" stroke-width="13" stroke-linecap="round"/>`;
   const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="4.5"/>`;
   const Ls=[106,248], Rs=[194,248];
   const arm=(s,c,e)=>sleeve(`M${s[0]} ${s[1]} Q${c[0]} ${c[1]} ${e[0]} ${e[1]}`)+hand(e[0],e[1]+ (e[1]>s[1]?6:-6));
@@ -147,12 +157,27 @@ function hatSvg(t,lamp,tilt){
   }
   return tilt?`<g transform="rotate(${tilt} 150 90)">${o}</g>`:o;
 }
+// เงาคน (silhouette): ทั้งตัวสีเข้มทึบ ไม่มีหน้า + ขอบแสงจางๆ (rim light) รอบรูปทรง ให้เห็นบนฉากมืด
+// ทำด้วย SVG filter: ขยายขอบ alpha 5px แล้วระบายสีฟ้าอมม่วงจาง วางใต้ตัว (เงาพื้นอยู่นอก filter)
+function silWrap(svg){
+  return svg.replace(/<g transform="rotate\(([^)]*)\)">\s*<ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"\/>/,
+    (m,r)=>`<defs><filter id="kidSilRim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>`
+      +`<feFlood flood-color="#A9B4E8" flood-opacity=".75"/><feComposite in2="d" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="2.2" result="rb"/>`
+      +`<feMerge><feMergeNode in="rb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+      +`<g transform="rotate(${r})"><ellipse cx="150" cy="344" rx="66" ry="8" fill="#0005"/><g filter="url(#kidSilRim)">`)
+    .replace(/<\/g><\/svg>$/,"</g></g></svg>");
+}
 function kid({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
-             skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false}={}){
+             skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false}={}){
+  if(mannequin||silhouette){ah="none";gl="none";pocket=false;strings=false;hair="bald";}
+  if(silhouette){eye="none";brow="none";mo="none";}
   // ตั้งค่าสีของตัวละครนี้ชั่วคราว (arms/pushArm ใช้ตัวแปรเดียวกัน)
-  const saved=[SKIN,HAIR,HOOD,HOODD];
+  const saved=[SKIN,HAIR,HOOD,HOODD,ARMC,MANQ];
+  if(mannequin&&skin==="nong") skin="#EDE4D3";
+  if(silhouette){skin=typeof silhouette==="string"?silhouette:"#0E1020";top=skin;}
+  MANQ=!!mannequin; ARMC=mannequin?(SKINS[skin]||skin):"";
   SKIN=SKINS[skin]||skin; HAIR=hairColor; HOOD=top; HOODD=(top==="#FF8C69")?"#E0704F":shade(top,.86);
-  const H=HAIRS[hair]||HAIRS.nong, ghost=skin==="ghost";
+  const H=HAIRS[hair]||HAIRS.nong, ghost=skin==="ghost"||mannequin||silhouette;
   const hairBack=H.back?`<path d="${H.back}" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
   const hairTop=H.top?`<g fill="${HAIR}" stroke="${INK}" stroke-width="6">${H.top}</g>`:"";
   const hairFront=H.front?`<path d="${H.front}" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
@@ -166,14 +191,22 @@ function kid({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",a
    <ellipse cx="240" cy="160" rx="10" ry="16" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>
    ${eyes(eye)}${glasses(gl,gdy,glint)}<g transform="translate(0 -9)">${brows(brow)}</g>${mouth(mo)}
    ${ghost?"":`<ellipse cx="96" cy="178" rx="13" ry="7" fill="${CHEEK}" opacity=".75"/><ellipse cx="204" cy="178" rx="13" ry="7" fill="${CHEEK}" opacity=".75"/>`}`;
+  const legs=mannequin
+   ?`<path d="M100 338 Q150 326 200 338 Q200 350 150 352 Q100 350 100 338Z" fill="#8A8F9E" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+   <rect x="143" y="306" width="14" height="36" fill="#B8BDC9" stroke="${INK}" stroke-width="5"/>`
+   :`<path d="M128 318 L126 340 L110 340 M172 318 L174 340 L190 340" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const neck=mannequin?`<path d="M134 196 V246 Q150 252 166 246 V196Z" fill="${SKIN}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+   <path d="M134 232 Q150 240 166 232" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".6"/>`:"";
+  const joints=mannequin?[[106,248],[194,248]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="5"/><path d="M${x-9} ${y+2} Q${x} ${y+9} ${x+9} ${y+2}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>`).join(""):"";
   const body=`
-   <path d="M128 318 L126 340 L110 340 M172 318 L174 340 L190 340" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+   ${legs}
    <path d="M104 245 Q150 222 196 245 L204 312 Q150 328 96 312Z" fill="${HOOD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
    ${pocket?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
    ${strings?`<path d="M138 236 L136 262 M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:""}`;
   const out=`<svg viewBox="20 -40 260 400"${lamp===true?' style="overflow:visible"':""}><g transform="rotate(${tilt} 150 220)">
    <ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"/>
-   ${hairBack}${body}${front?"":arms(arm)}${ahoge(ah)}${head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm):""}${push?pushArm(push):""}${extra}</g></svg>`;
-  [SKIN,HAIR,HOOD,HOODD]=saved;
+   ${hairBack}${body}${front?"":arms(arm)+joints}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints:""}${push?pushArm(push):""}${extra}</g></svg>`;
+  [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
+  if(silhouette) return silWrap(out);
   return out;
 }
