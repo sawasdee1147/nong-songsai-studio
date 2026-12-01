@@ -463,7 +463,7 @@ function SOI_NIGHT(lastOn = true, opt = {}) {
   <circle cx="540" cy="${_SOI.HZ}" r="420" fill="#2E3553" opacity=".35"/>
   ${back}${trees}${end}${upper}${wins}${shops}${wall}${road}
   <g stroke-linejoin="round">${_soiLamp(poles[0], lastOn, true)}${_soiLamp(poles[1], true, false)}</g>
-  ${sg(9.5, "ร้านชำ", true)}${sg(17, "ซ่อม", false)}
+  ${sg(9.5, "เสื้อผ้า", true)}${sg(17, "ซ่อม", false)}
   ${_soiLamp(poles[2], true, false)}
   <path d="${wires}${cross}" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/>
   ${opt.vignette === false ? "" : `<path fill-rule="evenodd" d="M0 0 H1080 V1920 H0Z M540 300 A720 1000 0 1 0 540.1 300Z" fill="#05060B" opacity=".35"/>`}`);
