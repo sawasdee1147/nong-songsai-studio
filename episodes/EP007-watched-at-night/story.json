@@ -1,20 +1,48 @@
 {
  "next": "เรื่องใหม่",
  "cast": {
-  "S": {"silhouette": true},
-  "M": {"mannequin": true, "top": "#B04A6A", "eye": "side", "brow": "none", "mo": "flat"}
+  "S": {
+   "silhouette": true
+  },
+  "M": {
+   "mannequin": true,
+   "top": "#B04A6A",
+   "eye": "side",
+   "brow": "none",
+   "mo": "flat"
+  }
  },
  "mood": "dark",
  "lines": [
   {
    "cap": "*ห้าทุ่มห้าสิบ* มีใครจ้องคุณอยู่!",
-   "clock": {"t": "23:50", "s": "ห้าทุ่มห้าสิบ"},
+   "clock": {
+    "t": "23:50",
+    "s": "ห้าทุ่มห้าสิบ"
+   },
    "scene": {
     "bg": "soi_night",
     "push": 1.06,
     "chars": [
-     {"who": "S", "x": 575, "y": 780, "w": 160},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 780,
+      "w": 160
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "side",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "?",
+       "arm": "down"
+      }
+     }
     ]
    }
   },
@@ -24,7 +52,19 @@
     "bg": "soi_night",
     "push": 1.1,
     "chars": [
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "norm", "brow": "none", "mo": "smile", "ah": "?", "arm": "down"}}
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "norm",
+       "brow": "none",
+       "mo": "smile",
+       "ah": "?",
+       "arm": "down"
+      }
+     }
     ]
    }
   },
@@ -34,7 +74,20 @@
     "bg": "soi_night",
     "push": 1.16,
     "chars": [
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "worry", "mo": "o", "ah": "zig", "gl": "askew", "arm": "cover"}}
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "shock",
+       "brow": "worry",
+       "mo": "o",
+       "ah": "zig",
+       "gl": "askew",
+       "arm": "cover"
+      }
+     }
     ]
    }
   },
@@ -44,7 +97,19 @@
     "bg": "soi_night",
     "push": 1.2,
     "chars": [
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "side",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "?",
+       "arm": "down"
+      }
+     }
     ]
    }
   },
@@ -54,7 +119,13 @@
     "bg": "soi_night",
     "push": 1.3,
     "chars": [
-     {"who": "S", "x": 575, "y": 780, "w": 220, "enter": "fade"}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 780,
+      "w": 220,
+      "enter": "fade"
+     }
     ]
    }
   },
@@ -64,8 +135,26 @@
     "bg": "soi_night",
     "push": 1.12,
     "chars": [
-     {"who": "S", "x": 575, "y": 780, "w": 190},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "up", "brow": "up", "mo": "o", "ah": "?", "arm": "chin", "front": true}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 780,
+      "w": 190
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "up",
+       "brow": "up",
+       "mo": "o",
+       "ah": "?",
+       "arm": "chin",
+       "front": true
+      }
+     }
     ]
    }
   },
@@ -77,10 +166,25 @@
     "push": 1.14,
     "shake": true,
     "chars": [
-     {"who": "N", "x": 230, "y": 520, "w": 620, "pose": {"eye": "shock", "brow": "shock", "mo": "o", "ah": "zig", "gl": "askew", "arm": "up"}}
+     {
+      "who": "N",
+      "x": 230,
+      "y": 520,
+      "w": 620,
+      "pose": {
+       "eye": "shock",
+       "brow": "shock",
+       "mo": "o",
+       "ah": "zig",
+       "gl": "askew",
+       "arm": "up"
+      }
+     }
     ]
    },
-   "sfx": ["pop"]
+   "sfx": [
+    "pop"
+   ]
   },
   {
    "cap": "คุณรีบ*ถอดหูฟัง* ฟังเสียงรอบตัว!",
@@ -88,7 +192,19 @@
     "bg": "soi_night",
     "push": 1.1,
     "chars": [
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "up"}}
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "side",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "?",
+       "arm": "up"
+      }
+     }
     ]
    }
   },
@@ -99,10 +215,24 @@
     "bg": "dark",
     "push": 1.06,
     "chars": [
-     {"who": "N", "x": 300, "y": 760, "w": 460, "pose": {"eye": "norm", "brow": "worry", "mo": "flatlow", "ah": "!", "arm": "point"}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 760,
+      "w": 460,
+      "pose": {
+       "eye": "norm",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "!",
+       "arm": "point"
+      }
+     }
     ]
    },
-   "sfx": ["pop"]
+   "sfx": [
+    "pop"
+   ]
   },
   {
    "cap": "เพราะตอนมืด *เรามองไม่ชัด*…",
@@ -110,12 +240,25 @@
     "bg": "cream",
     "push": 1.04,
     "chars": [
-     {"who": "N", "x": 300, "y": 800, "w": 460, "pose": {"eye": "up", "brow": "up", "mo": "o", "ah": "?", "arm": "chin", "front": true}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 800,
+      "w": 460,
+      "pose": {
+       "eye": "up",
+       "brow": "up",
+       "mo": "o",
+       "ah": "?",
+       "arm": "chin",
+       "front": true
+      }
+     }
     ]
    }
   },
   {
-   "cap": "สมองเลยเดาไว้ก่อน ว่า*มีคนมองเรา!*",
+   "cap": "สมองเลยเดาไว้ก่อน ว่า*เขามองมาที่เรา!*",
    "card": {
     "k": "นักวิจัยพบ: ตอนมองไม่ชัด สมองรับรู้ว่าสายตาหันมาหาเรา",
     "n": "เกินจริง",
@@ -126,7 +269,19 @@
     "bg": "cream",
     "push": 1.08,
     "chars": [
-     {"who": "N", "x": 300, "y": 900, "w": 460, "pose": {"eye": "spark", "brow": "none", "mo": "grin", "ah": "!", "arm": "point"}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 900,
+      "w": 460,
+      "pose": {
+       "eye": "spark",
+       "brow": "none",
+       "mo": "grin",
+       "ah": "!",
+       "arm": "point"
+      }
+     }
     ]
    }
   },
@@ -138,8 +293,26 @@
     "shake": true,
     "flicker": 2.5,
     "chars": [
-     {"who": "S", "x": 575, "y": 780, "w": 190},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 780,
+      "w": 190
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "shock",
+       "brow": "shock",
+       "mo": "shock",
+       "ah": "zig",
+       "gl": "askew",
+       "arm": "up"
+      }
+     }
     ]
    }
   },
@@ -149,8 +322,25 @@
     "bg": "soi_night_dark",
     "push": 1.22,
     "chars": [
-     {"who": "S", "x": 575, "y": 780, "w": 220},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "worry", "mo": "wobble", "ah": "zig", "arm": "cover"}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 780,
+      "w": 220
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "shock",
+       "brow": "worry",
+       "mo": "wobble",
+       "ah": "zig",
+       "arm": "cover"
+      }
+     }
     ]
    }
   },
@@ -160,8 +350,27 @@
     "bg": "store_inside",
     "push": 1.08,
     "chars": [
-     {"who": "S", "x": 575, "y": 715, "w": 150, "behind_glass": true},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "o", "ah": "zig", "arm": "point", "tilt": -6}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 715,
+      "w": 150,
+      "behind_glass": true
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "side",
+       "brow": "worry",
+       "mo": "o",
+       "ah": "zig",
+       "arm": "point",
+       "tilt": -6
+      }
+     }
     ]
    }
   },
@@ -171,8 +380,26 @@
     "bg": "store_inside_dark",
     "push": 1.14,
     "chars": [
-     {"who": "S", "x": 575, "y": 715, "w": 150, "behind_glass": true},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "down"}}
+     {
+      "who": "S",
+      "x": 575,
+      "y": 715,
+      "w": 150,
+      "behind_glass": true
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "side",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "?",
+       "arm": "down"
+      }
+     }
     ]
    }
   },
@@ -183,11 +410,32 @@
     "push": 1.14,
     "shake": true,
     "chars": [
-     {"who": "M", "x": 575, "y": 715, "w": 190, "behind_glass": true},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "gl": "askew", "arm": "up"}}
+     {
+      "who": "M",
+      "x": 575,
+      "y": 715,
+      "w": 190,
+      "behind_glass": true
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "shock",
+       "brow": "shock",
+       "mo": "shock",
+       "ah": "zig",
+       "gl": "askew",
+       "arm": "up"
+      }
+     }
     ]
    },
-   "sfx": ["pop"]
+   "sfx": [
+    "pop"
+   ]
   },
   {
    "cap": "*ตามันมองไปทางอื่น* ตั้งแต่แรก!",
@@ -195,7 +443,12 @@
     "bg": "cream",
     "push": 1.06,
     "chars": [
-     {"who": "M", "x": 160, "y": 500, "w": 760}
+     {
+      "who": "M",
+      "x": 160,
+      "y": 500,
+      "w": 760
+     }
     ]
    }
   },
@@ -205,7 +458,20 @@
     "bg": "cream",
     "push": 1.04,
     "chars": [
-     {"who": "N", "x": 300, "y": 700, "w": 460, "pose": {"gl": "glare", "eye": "smug", "brow": "smug", "mo": "smirk", "arm": "shrug", "tilt": 5}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 700,
+      "w": 460,
+      "pose": {
+       "gl": "glare",
+       "eye": "smug",
+       "brow": "smug",
+       "mo": "smirk",
+       "arm": "shrug",
+       "tilt": 5
+      }
+     }
     ]
    }
   },
@@ -215,14 +481,39 @@
     "bg": "store_inside",
     "push": 1.06,
     "chars": [
-     {"who": "M", "x": 575, "y": 715, "w": 150, "behind_glass": true},
-     {"who": "N", "x": 60, "y": 760, "w": 440, "pose": {"eye": "laugh", "brow": "none", "mo": "grin", "arm": "belly", "tilt": -6, "front": true}}
+     {
+      "who": "M",
+      "x": 575,
+      "y": 715,
+      "w": 150,
+      "behind_glass": true
+     },
+     {
+      "who": "N",
+      "x": 60,
+      "y": 760,
+      "w": 440,
+      "pose": {
+       "eye": "laugh",
+       "brow": "none",
+       "mo": "grin",
+       "arm": "belly",
+       "tilt": -6,
+       "front": true
+      }
+     }
     ]
    }
   },
   {
    "cap": "*หุ่นตัวนั้น* หันหน้ามามองคุณแล้ว!",
-   "jumpscare": {"who": "M", "pose": {"eye": "norm", "mo": "flat"}}
+   "jumpscare": {
+    "who": "M",
+    "pose": {
+     "eye": "norm",
+     "mo": "flat"
+    }
+   }
   },
   {
    "cap": "*เป็นนิยายนะ!* แต่ถ้ารู้สึกไม่ปลอดภัย…",
@@ -231,7 +522,19 @@
     "bg": "cream",
     "push": 1.04,
     "chars": [
-     {"who": "N", "x": 300, "y": 700, "w": 460, "pose": {"eye": "norm", "brow": "worry", "mo": "flatlow", "ah": "?", "arm": "point"}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 700,
+      "w": 460,
+      "pose": {
+       "eye": "norm",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "?",
+       "arm": "point"
+      }
+     }
     ]
    }
   },
@@ -243,10 +546,24 @@
     "bg": "cream",
     "push": 1.08,
     "chars": [
-     {"who": "N", "x": 300, "y": 700, "w": 460, "pose": {"eye": "norm", "brow": "worry", "mo": "flatlow", "ah": "!", "arm": "point"}}
+     {
+      "who": "N",
+      "x": 300,
+      "y": 700,
+      "w": 460,
+      "pose": {
+       "eye": "norm",
+       "brow": "worry",
+       "mo": "flatlow",
+       "ah": "!",
+       "arm": "point"
+      }
+     }
     ]
    },
-   "sfx": ["pop"]
+   "sfx": [
+    "pop"
+   ]
   }
  ]
 }
