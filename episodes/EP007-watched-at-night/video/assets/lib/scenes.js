@@ -433,7 +433,7 @@ function SOI_NIGHT(lastOn = true, opt = {}) {
   const sg = (z, t, lit) => { const [x1, y1] = _sp(W - .9, 3.0, z), [x2, y2] = _sp(W - .05, 2.35, z), fs = (y2 - y1) * .52;
     return `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="${fs * .25}" fill="${lit ? "#FFF3D6" : "#4A4F66"}" stroke="${I}" stroke-width="${Math.max(3, 70 / z)}"/>
       ${lit ? `<rect x="${x1 - fs * .4}" y="${y1 - fs * .4}" width="${x2 - x1 + fs * .8}" height="${y2 - y1 + fs * .8}" rx="${fs}" fill="#FFF3D6" opacity=".14"/>` : ""}
-      <text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + fs * .36}" text-anchor="middle" font-family="NST" font-weight="900" font-size="${fs}" fill="${lit ? "#B04A3A" : "#2C3150"}">${t}</text>`; };
+      <text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + fs * .36}" text-anchor="middle" font-family="NST" font-weight="900" font-size="${fs}"${t.length > 4 ? ` textLength="${(x2 - x1) * .84}" lengthAdjust="spacingAndGlyphs"` : ""} fill="${lit ? "#B04A3A" : "#2C3150"}">${t}</text>`; };  // ข้อความยาว → บีบให้พอดีป้าย
   // กำแพงปูน/รั้วซ้าย (สูง 2.1 ม.) + เสารั้วทุก 2.5 ม. + บ้าน/ต้นไม้หลังรั้ว
   let posts = ""; for (let z = ZE; z > ZN; z -= 2.5) posts += `M${_spt(-W, 0, z)} L${_spt(-W, 2.25, z)} `;
   const back = _quad([[-W - 2.5, 0, ZE], [-W - 2.5, 6.5, ZE], [-W - 2.5, 6.5, ZN], [-W - 2.5, 0, ZN]], "#1E2238");
@@ -463,7 +463,7 @@ function SOI_NIGHT(lastOn = true, opt = {}) {
   <circle cx="540" cy="${_SOI.HZ}" r="420" fill="#2E3553" opacity=".35"/>
   ${back}${trees}${end}${upper}${wins}${shops}${wall}${road}
   <g stroke-linejoin="round">${_soiLamp(poles[0], lastOn, true)}${_soiLamp(poles[1], true, false)}</g>
-  ${sg(9.5, "ร้านชำ", true)}${sg(17, "ซ่อม", false)}
+  ${sg(9.5, "เสื้อผ้า", true)}${sg(17, "ซ่อม", false)}
   ${_soiLamp(poles[2], true, false)}
   <path d="${wires}${cross}" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/>
   ${opt.vignette === false ? "" : `<path fill-rule="evenodd" d="M0 0 H1080 V1920 H0Z M540 300 A720 1000 0 1 0 540.1 300Z" fill="#05060B" opacity=".35"/>`}`);

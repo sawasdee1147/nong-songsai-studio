@@ -6,232 +6,187 @@
  },
  {
   "sfx": "whoosh",
-  "at": 2.636,
+  "at": 2.936,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 5.322,
-  "gain_db": -26
- },
- {
-  "sfx": "riser",
-  "at": 5.272,
-  "gain_db": -24
- },
- {
-  "sfx": "whoosh",
-  "at": 7.57,
+  "at": 5.482,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 9.241,
-  "gain_db": -26
- },
- {
-  "sfx": "thud",
-  "at": 9.441,
-  "gain_db": -18
- },
- {
-  "sfx": "pop",
-  "at": 9.391,
-  "gain_db": -20
- },
- {
-  "sfx": "whoosh",
-  "at": 11.554,
-  "gain_db": -26
- },
- {
-  "sfx": "pop",
-  "at": 11.704,
-  "gain_db": -20
- },
- {
-  "sfx": "whoosh",
-  "at": 13.206,
-  "gain_db": -26
- },
- {
-  "sfx": "thud",
-  "at": 13.406,
-  "gain_db": -18
- },
- {
-  "sfx": "whoosh",
-  "at": 14.537,
-  "gain_db": -26
- },
- {
-  "sfx": "pop",
-  "at": 14.687,
-  "gain_db": -20
- },
- {
-  "sfx": "whoosh",
-  "at": 16.757,
-  "gain_db": -26
- },
- {
-  "sfx": "pop",
-  "at": 16.907,
-  "gain_db": -20
- },
- {
-  "sfx": "whoosh",
-  "at": 18.666,
+  "at": 8.425,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 21.035,
-  "gain_db": -26
- },
- {
-  "sfx": "whoosh",
-  "at": 23.786,
-  "gain_db": -26
- },
- {
-  "sfx": "pop",
-  "at": 24.186,
-  "gain_db": -20
- },
- {
-  "sfx": "whoosh",
-  "at": 26.25,
-  "gain_db": -26
- },
- {
-  "sfx": "thud",
-  "at": 26.45,
-  "gain_db": -18
- },
- {
-  "sfx": "whoosh",
-  "at": 29.468,
+  "at": 11.191,
   "gain_db": -26
  },
  {
   "sfx": "riser",
-  "at": 29.418,
+  "at": 11.141,
   "gain_db": -24
  },
  {
-  "sfx": "whoosh",
-  "at": 31.525,
-  "gain_db": -26
- },
- {
-  "sfx": "whoosh",
-  "at": 33.54,
-  "gain_db": -26
- },
- {
-  "sfx": "whoosh",
-  "at": 35.701,
-  "gain_db": -26
- },
- {
-  "sfx": "whoosh",
-  "at": 38.397,
-  "gain_db": -26
- },
- {
   "sfx": "pop",
-  "at": 38.797,
+  "at": 11.341,
   "gain_db": -20
  },
  {
   "sfx": "whoosh",
-  "at": 41.216,
+  "at": 14.243,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 16.53,
   "gain_db": -26
  },
  {
   "sfx": "thud",
-  "at": 41.416,
+  "at": 16.73,
   "gain_db": -18
  },
  {
   "sfx": "pop",
-  "at": 41.366,
+  "at": 16.68,
   "gain_db": -20
  },
  {
   "sfx": "whoosh",
-  "at": 44.348,
+  "at": 17.555,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 47.207,
+  "at": 19.315,
+  "gain_db": -26
+ },
+ {
+  "sfx": "pop",
+  "at": 19.465,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 21.812,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 49.634,
+  "at": 24.351,
+  "gain_db": -26
+ },
+ {
+  "sfx": "pop",
+  "at": 24.751,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 27.542,
+  "gain_db": -26
+ },
+ {
+  "sfx": "thud",
+  "at": 27.742,
+  "gain_db": -18
+ },
+ {
+  "sfx": "whoosh",
+  "at": 30.724,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 33.355,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 35.632,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 38.3,
+  "gain_db": -26
+ },
+ {
+  "sfx": "thud",
+  "at": 38.5,
+  "gain_db": -18
+ },
+ {
+  "sfx": "pop",
+  "at": 38.45,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 41.284,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 44.147,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 46.574,
   "gain_db": -26
  },
  {
   "sfx": "sting",
-  "at": 52.545,
+  "at": 49.506,
   "gain_db": -12
  },
  {
   "sfx": "thud",
-  "at": 52.575,
+  "at": 49.536,
   "gain_db": -14
  },
  {
   "sfx": "whoosh",
-  "at": 54.842,
+  "at": 51.844,
   "gain_db": -26
  },
  {
   "sfx": "whoosh",
-  "at": 57.628,
+  "at": 54.864,
   "gain_db": -26
  },
  {
   "sfx": "pop",
-  "at": 57.778,
+  "at": 55.014,
   "gain_db": -20
  },
  {
   "sfx": "flicker_buzz",
-  "at": 18.916,
+  "at": 27.792,
   "gain_db": -24
  },
  {
   "sfx": "flicker_buzz",
-  "at": 19.742,
+  "at": 28.492,
+  "gain_db": -24
+ },
+ {
+  "sfx": "flicker_buzz",
+  "at": 29.274,
+  "gain_db": -24
+ },
+ {
+  "sfx": "flicker_buzz",
+  "at": 29.871,
   "gain_db": -30
  },
  {
-  "sfx": "flicker_buzz",
-  "at": 26.5,
-  "gain_db": -24
- },
- {
-  "sfx": "flicker_buzz",
-  "at": 27.264,
-  "gain_db": -24
- },
- {
-  "sfx": "flicker_buzz",
-  "at": 27.936,
-  "gain_db": -24
- },
- {
-  "sfx": "flicker_buzz",
-  "at": 28.437,
-  "gain_db": -24
- },
- {
   "sfx": "ding",
-  "at": 59.863,
+  "at": 58.014,
   "gain_db": -20
  }
 ]
