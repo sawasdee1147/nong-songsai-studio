@@ -542,3 +542,128 @@ Object.assign(BG, {
   store_inside: () => STORE_INSIDE(true),   // ในร้านสะดวกซื้อสว่าง กระจกหน้าร้านเห็นซอยมืด (เสาไกลติด)
   store_inside_dark: () => STORE_INSIDE(false), // เหมือนกัน แต่เสาไฟข้างนอกดับ
 });
+
+// ======================================================================
+// ฉากเลื่อน (parallax) — เพิ่ม 2026-12-07
+// PAR[ชื่อ] = { sky: () => svg เต็มจอ (นิ่ง), layers: [{f, w, tile: () => เนื้อ svg 1 ช่วงกว้าง w, front}], over: () => svg ทับทั้งฉาก }
+//   f = ความเร็วเทียบพื้น (พื้นที่ตัวละครเหยียบ = 1, ไกล < 1, ฉากหน้า > 1) · ชั้นวาดซ้ำต่อกันแนวนอน (tile) เลื่อนได้ไม่จำกัด
+//   front: true = วาดทับตัวละคร (ฉากหน้า) · build.py สร้างชั้นให้เมื่อฉากมี "track" (ไม่มี track = ภาพนิ่งจาก BG[ชื่อ])
+// เส้นพื้น (เท้าตัวละคร) ของฉากด้านข้างทุกฉาก = y 1400 · ซับ y 1440+ อยู่บนทางเท้า/ถนน (ซับมีกล่องพื้นหลังอยู่แล้ว)
+// ======================================================================
+const PAR = {};
+const _tileUse = (() => { let n = 0; return (inner, w, k0, k1) => { const id = `pt${++n}`; let u = ""; for (let k = k0; k <= k1; k++) u += `<use href="#${id}" x="${k * w}"/>`;
+  return `<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;left:0;top:0;overflow:visible"><defs><g id="${id}">${inner}</g></defs>${u}</svg>`; }; })();
+function parStatic(name) { // ภาพนิ่ง (ทุกชั้นที่ตำแหน่ง 0) — ใช้เป็น BG[name]
+  const P = PAR[name]; let o = P.sky();
+  for (const L of P.layers) o += _tileUse(L.tile(), L.w, -1, Math.ceil(1080 / L.w));
+  return o + (P.over ? P.over() : "");
+}
+
+// ---------- ซอยกลางคืน มองด้านข้าง (soi_side) ----------
+// ทางเท้าเท้าตัวละคร y 1400 · ตัวละครกว้าง w -> top = 1400 - 0.955 * w * 400/260 (w 380 -> y 842, w 300 -> y 959)
+// ชั้น: ฟ้า+ดาว+จันทร์ (นิ่ง) · ตึกไกล f .12 · ตึกแถว f .45 · ทางเท้า+เสาไฟ+สายไฟ f 1 · พุ่มไม้/หลักริมถนน (ฉากหน้า) f 1.5
+const _SS = { G: 1400 };
+function _ssSky() {
+  const st = [[60, 120], [180, 300], [330, 80], [470, 220], [610, 140], [700, 360], [930, 90], [1010, 250], [120, 470], [400, 420], [880, 470], [560, 520]]
+    .map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${k % 3 ? 2.5 : 4}" fill="#C9CED8" opacity="${k % 2 ? .45 : .7}"/>`).join("");
+  return _sv(`<rect width="1080" height="1920" fill="#191C31"/>${st}
+    <circle cx="820" cy="250" r="150" fill="#FFF3C4" opacity=".06"/><circle cx="820" cy="250" r="95" fill="#FFF3C4" opacity=".08"/>
+    <circle cx="820" cy="250" r="62" fill="#FFF3C4" stroke="${SC_INK}" stroke-width="6"/><circle cx="800" cy="236" r="11" fill="#E9DDAE"/><circle cx="838" cy="270" r="7" fill="#E9DDAE"/>`);
+}
+function _ssFar() { // ตึกไกล ไม่มีเส้นขอบ (บรรยากาศ)
+  const B = [[0, 160, 760], [150, 120, 860], [260, 210, 700], [460, 140, 820], [590, 180, 740], [760, 110, 880], [860, 220, 690]];
+  let o = B.map(([x, w, y]) => `<rect x="${x}" y="${y}" width="${w}" height="${1300 - y}" fill="#22264A"/>`).join("");
+  o += `<rect x="300" y="620" width="10" height="80" fill="#22264A"/><rect x="900" y="600" width="60" height="40" rx="6" fill="#22264A"/>`;
+  for (const [x, w, y] of B) for (let yy = y + 40; yy < 1150; yy += 70) for (let xx = x + 18; xx < x + w - 24; xx += 44)
+    o += `<rect x="${xx}" y="${yy}" width="18" height="26" fill="${(xx * 7 + yy * 3) % 11 === 0 ? "#B8A35A" : "#2C3158"}"/>`;
+  return o;
+}
+function _ssShop(x, k) { // ตึกแถว 1 คูหา กว้าง 480 (3 ชั้น) — ประตูเหล็กม้วน ป้ายร้านไม่มียี่ห้อ
+  const I = SC_INK, top = 640 + (k % 2) * 40, G = _SS.G, lit = k === 1;
+  const sign = ["ร้านชำ", "ซ่อมรถ", "ก๋วยเตี๋ยว"][k % 3];
+  let o = `<rect x="${x}" y="${top}" width="480" height="${G - top}" fill="${k % 2 ? "#2C3150" : "#30365A"}" stroke="${I}" stroke-width="8"/>
+    <rect x="${x - 6}" y="${top - 26}" width="492" height="34" fill="#3A4062" stroke="${I}" stroke-width="7"/>`;
+  for (const fy of [top + 70, top + 280]) for (const wx of [x + 50, x + 270]) {
+    const on = lit && fy > top + 100 && wx > x + 200;
+    o += `<rect x="${wx}" y="${fy}" width="160" height="150" fill="${on ? "#FFD84D" : "#1C2036"}" stroke="${I}" stroke-width="6"/>
+      <path d="M${wx + 80} ${fy} V${fy + 150} M${wx} ${fy + 75} H${wx + 160}" stroke="${I}" stroke-width="5"/>
+      ${on ? `<rect x="${wx - 20}" y="${fy - 20}" width="200" height="190" rx="30" fill="#FFD84D" opacity=".1"/>` : ""}`;
+  }
+  o += `<rect x="${x + 300}" y="${top + 440}" width="90" height="56" rx="6" fill="#8A8FA8" stroke="${I}" stroke-width="5"/><path d="M${x + 312} ${top + 456} H${x + 378} M${x + 312} ${top + 470} H${x + 378} M${x + 312} ${top + 484} H${x + 378}" stroke="${I}" stroke-width="3"/>`;
+  // ชั้นล่าง: กันสาด + ประตูเหล็กม้วน
+  o += `<path d="M${x - 4} 1040 H${x + 484} L${x + 470} 1090 H${x + 10}Z" fill="#4A4F6A" stroke="${I}" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="${x + 30}" y="1090" width="420" height="${G - 1090}" fill="#3A4062" stroke="${I}" stroke-width="7"/>`;
+  let ln = ""; for (let y = 1120; y < G - 10; y += 28) ln += `M${x + 32} ${y} H${x + 448} `;
+  o += `<path d="${ln}" stroke="#2A2F4A" stroke-width="5"/><rect x="${x + 210}" y="${G - 40}" width="60" height="14" rx="5" fill="#2A2F4A"/>`;
+  o += `<rect x="${x + 120}" y="975" width="240" height="64" rx="12" fill="${k % 3 === 0 ? "#FFF3D6" : "#4A4F66"}" stroke="${I}" stroke-width="6"/>
+    <text x="${x + 240}" y="1021" text-anchor="middle" font-family="NST" font-weight="900" font-size="40" fill="${k % 3 === 0 ? "#B04A3A" : "#2C3150"}">${sign}</text>`;
+  o += `<rect x="${x + 462}" y="${top + 10}" width="14" height="${G - top - 10}" fill="#4A4F66" stroke="${I}" stroke-width="4"/>`; // ท่อน้ำฝน
+  return o;
+}
+function _ssGround() { // ทางเท้า (กระเบื้องทุก 100px) + ขอบฟุตบาทแดงขาว + ถนน + เสาไฟฟ้า/สายไฟ ต่อช่วง 1200
+  const I = SC_INK, G = _SS.G, W = 1200;
+  let o = `<rect x="0" y="${G - 4}" width="${W}" height="100" fill="#3A3550"/>`;
+  let j = ""; for (let x = 0; x < W; x += 100) j += `M${x} ${G} L${x - 14} ${G + 96} `;
+  o += `<path d="${j}M0 ${G + 48} H${W}" stroke="#2C283E" stroke-width="5"/>`;
+  for (let x = 0; x < W; x += 80) o += `<rect x="${x}" y="${G + 96}" width="80" height="34" fill="${(x / 80) % 2 ? "#B9BCC8" : "#8A3A44"}"/>`;
+  o += `<path d="M0 ${G + 96} H${W} M0 ${G + 130} H${W}" stroke="${I}" stroke-width="7"/>
+    <rect x="0" y="${G + 130}" width="${W}" height="${1920 - G - 130}" fill="#25212F"/>
+    <rect x="560" y="${G + 136}" width="120" height="22" rx="4" fill="#191622"/><path d="M576 ${G + 140} v14 M596 ${G + 140} v14 M616 ${G + 140} v14 M636 ${G + 140} v14 M656 ${G + 140} v14" stroke="#2F2A3C" stroke-width="5"/>
+    <path d="M0 1720 H260 M420 1720 H680 M840 1720 H1100" stroke="#5A5468" stroke-width="12" opacity=".55"/>
+    <path d="M140 1600 q30 -5 70 2 M900 1820 q40 -8 90 0" stroke="#332E44" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  // เสาไฟฟ้าคอนกรีต + โคมไฟถนน + วงแสง
+  const px = 200, ly = 520;
+  o += `<path d="M${px + 120} ${ly + 30} L${px + 40} ${G + 40} H${px + 320} Z" fill="#FFF3C4" opacity=".07"/>
+    <ellipse cx="${px + 170}" cy="${G + 44}" rx="210" ry="40" fill="#FFE9A8" opacity=".14"/>
+    <path d="M${px - 16} ${G + 30} L${px - 10} 230 H${px + 10} L${px + 16} ${G + 30}Z" fill="#5A607A" stroke="${I}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M${px - 70} 300 H${px + 70}" stroke="${I}" stroke-width="14" stroke-linecap="round"/><path d="M${px - 70} 300 H${px + 70}" stroke="#4A4F66" stroke-width="6" stroke-linecap="round"/>
+    <rect x="${px - 44}" y="380" width="88" height="110" rx="14" fill="#4A4F66" stroke="${I}" stroke-width="6"/>
+    <path d="M${px} ${ly - 60} Q${px + 10} ${ly - 90} ${px + 120} ${ly - 10}" fill="none" stroke="${I}" stroke-width="9" stroke-linecap="round"/>
+    <path d="M${px + 80} ${ly} Q${px + 120} ${ly - 36} ${px + 160} ${ly}Z" fill="#3A3F58" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
+    <ellipse cx="${px + 120}" cy="${ly + 4}" rx="34" ry="9" fill="#FFE9A8" stroke="${I}" stroke-width="4"/>
+    <circle cx="${px + 120}" cy="${ly + 4}" r="60" fill="#FFF3C4" opacity=".18"/>
+    <path d="M${px - 70} 298 Q${px + 530} 420 ${px + W - 70} 298 M${px + 70} 298 Q${px + 670} 400 ${px + W + 70} 298 M${px} 240 Q${px + 600} 330 ${px + W} 240" fill="none" stroke="${I}" stroke-width="5"/>
+    <rect x="${px - 22}" y="${G - 220}" width="44" height="70" rx="4" fill="#FFD84D" opacity=".7" stroke="${I}" stroke-width="4"/>`;
+  // ถังขยะเล็กติดเสา + ต้นหญ้าริมทาง
+  o += `<path d="M820 ${G + 6} q10 -40 4 -60 M836 ${G + 6} q-2 -50 16 -70 M850 ${G + 6} q8 -30 26 -40" fill="none" stroke="#2E3A3A" stroke-width="8" stroke-linecap="round"/>`;
+  return o;
+}
+function _ssFront() { // ฉากหน้า (ทับตัวละคร) ช่วงกว้าง 2160: หลักกันรถ + พุ่มไม้มืดที่ขอบล่าง — ไม่บังกลางจอนาน
+  const I = SC_INK;
+  return `<g fill="#0E1020" stroke="${I}" stroke-width="6">
+    <rect x="300" y="1560" width="56" height="420" rx="16"/><rect x="300" y="1600" width="56" height="26" fill="#B9BCC8"/>
+    <path d="M1300 1920 Q1290 1760 1380 1720 Q1420 1640 1500 1690 Q1580 1650 1610 1740 Q1700 1760 1690 1920Z"/>
+    <rect x="1900" y="1600" width="56" height="380" rx="16"/><rect x="1900" y="1640" width="56" height="26" fill="#B9BCC8"/></g>`;
+}
+function _speedLines() { // เส้นความเร็ว (ชั้นหน้า ช่วงกว้าง 1600) — build.py คุมความจางตามความเร็ว
+  let o = ""; for (let k = 0; k < 16; k++) { const y = 160 + ((k * 389) % 1500), x = (k * 613) % 1600, l = 140 + (k * 97) % 220;
+    o += `<path d="M${x} ${y} h${l}" stroke="#FFFFFF" stroke-width="${k % 3 ? 5 : 8}" stroke-linecap="round" opacity="${k % 2 ? .35 : .55}"/>`; }
+  return o;
+}
+PAR.soi_side = {
+  sky: _ssSky,
+  layers: [
+    { f: .12, w: 1080, tile: _ssFar },
+    { f: .45, w: 1440, tile: () => _ssShop(0, 0) + _ssShop(480, 1) + _ssShop(960, 2) },
+    { f: 1, w: 1200, tile: _ssGround },
+    { f: 1.5, w: 2160, tile: _ssFront, front: true },
+  ],
+  over: () => _sv(`<path fill-rule="evenodd" d="M0 0 H1080 V1920 H0Z M540 260 A760 1060 0 1 0 540.1 260Z" fill="#05060B" opacity=".32"/>`),
+};
+
+// ---------- พร็อพ (ของในฉาก วางทับ/ใต้ตัวละคร) — ใช้ใน scene "props": [{"p":"bin","x":..,"y":..,"w":..,"front":true}] ----------
+// แต่ละชิ้น: {w, h, svg} พิกัดภายในกล่อง w×h (จุดล่างกลาง = จุดวางบนพื้น) · front:true = ทับตัวละคร (ใช้หลบหลัง)
+const PROPS = {
+  bin: { w: 220, h: 300, svg: () => `<g stroke="${SC_INK}" stroke-width="8" stroke-linejoin="round">
+    <path d="M30 70 H190 L176 286 Q110 298 44 286Z" fill="#3E7A6A"/>
+    <path d="M58 100 L66 268 M110 100 V274 M162 100 L154 268" stroke="#2F5E52" stroke-width="7"/>
+    <rect x="16" y="40" width="188" height="40" rx="12" fill="#4F9180"/><rect x="88" y="22" width="44" height="22" rx="8" fill="#4F9180"/>
+    <circle cx="52" cy="288" r="12" fill="#2B2B2B"/><circle cx="168" cy="288" r="12" fill="#2B2B2B"/></g>
+    <path d="M40 60 H120" stroke="#fff" stroke-width="5" opacity=".3" stroke-linecap="round"/>` },
+  crates: { w: 300, h: 260, svg: () => `<g stroke="${SC_INK}" stroke-width="7" stroke-linejoin="round" fill="#B9935E">
+    <rect x="10" y="120" width="160" height="134" rx="6"/><rect x="150" y="140" width="140" height="114" rx="6" fill="#A8804E"/>
+    <rect x="40" y="14" width="150" height="110" rx="6" fill="#C9A46E"/><path d="M10 170 H170 M150 190 H290 M40 64 H190" stroke-width="5" opacity=".5"/></g>` },
+  pole: { w: 120, h: 1500, svg: () => `<path d="M44 1500 L50 20 H70 L76 1500Z" fill="#5A607A" stroke="${SC_INK}" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="38" y="1180" width="44" height="70" rx="4" fill="#FFD84D" opacity=".7" stroke="${SC_INK}" stroke-width="4"/>` },
+};
+Object.assign(BG, { soi_side: () => parStatic("soi_side") }); // ซอยกลางคืนด้านข้าง (ภาพนิ่ง; ใส่ "track" ในฉากเพื่อให้เลื่อน)
