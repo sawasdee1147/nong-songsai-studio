@@ -85,6 +85,8 @@ CAST = {"N": {}}; CAST.update(S.get("cast", {}))
 # ฉากที่มีชั้นหน้า (กระจก) — อ่านชื่อจาก const FG = {...} ใน scenes.js
 _fg = re.search(r"^const FG = \{(.*?)^\};", open(f"{ROOT}/tools/story/scenes.js", encoding="utf-8").read(), re.M | re.S)
 FG_BGS = set(re.findall(r"^\s*(\w+):", _fg.group(1), re.M)) if _fg else set()
+_par = open(f"{ROOT}/tools/story/scenes.js", encoding="utf-8").read()
+PAR_BGS = set(re.findall(r"^PAR\.(\w+) = \{", _par, re.M))  # ฉากเลื่อนได้ (parallax)
 H, J = [], []  # html, gsap
 
 def esc(s): return html.escape(s, quote=True)
@@ -135,6 +137,134 @@ def peek_html(cid, c, opts, blink=True):
             f'<div style="position:absolute;inset:0;transform:rotate({180 if down else 0}deg)"><div class="br" id="{cid}b">'
             f'<div class="k" data-kid="{esc(json.dumps(opts, ensure_ascii=False))}"></div>{bl}</div></div></div></div>'), (-h if down else h)
 
+# ---------- การเคลื่อนไหว (motion) — เพิ่ม 2026-12-07 ดูสคีมาใน docstring หัวข้อ "อนิเมชัน" ----------
+MOTION = {"used": False, "whip": False}
+FACE = {"right": 1, "left": -1, "front": 0, "back": 0}
+MKEYS = {"gait", "face", "to", "by", "exit", "look", "react", "kind", "pant", "speed", "id", "hop"}
+def fx(v): return round(float(v), 3)
+def acts_for(c, i, j1):
+    """act ระดับบรรทัดที่อ้างถึงตัวละครนี้ (ด้วย "id" หรือ "who") ในบรรทัด i..j1-1"""
+    ids = {c.get("who", "N")} | ({c["id"]} if c.get("id") else set())
+    return [(j, A) for j in range(i, j1) for key, A in (L[j].get("act") or {}).items() if key in ids]
+def is_anim(c, i, j1, sc):
+    if c.get("peek") or c.get("lying") or c.get("behind_glass"): return False
+    return bool(S.get("motion") or sc.get("track") or MKEYS & set(c) or c.get("enter") in ("left", "right") or acts_for(c, i, j1))
+def line_end(j): return (T[j + 1] - .05) if j + 1 < len(L) else END
+
+def motion_char(cid, c, opts, i, j1, a, b, track):
+    """ตัวละครเคลื่อนไหว: คืน HTML; ใส่ tween ตำแหน่ง/ท่า ลง J; เฟรมท่า (เดิน/วิ่ง/หายใจ/กะพริบ) สร้างฝั่ง JS ด้วย motion()"""
+    MOTION["used"] = True
+    x0, y0, w0 = c.get("x", 330), c.get("y", 700), c.get("w", 420); h0 = w0 * 400 / 260
+    still = bool(opts.get("mannequin") or opts.get("silhouette"))
+    first = {k: v for k, v in c.items() if k in MKEYS | {"pose", "dur", "delay", "ease", "stop"} and k != "pose"}
+    cur = [x0, y0, w0]
+    if c.get("enter") in ("left", "right"):  # เดินเข้าจากนอกเฟรม
+        cur = [-w0 - 40 if c["enter"] == "left" else 1120, y0, w0]; first.setdefault("to", {"x": x0, "y": y0})
+        J.append(f'tl.set("#{cid}",{{x:{fx(cur[0] - x0)},y:0,scale:1,transformOrigin:"0px 0px"}},{a:.3f});')
+    acts = [(a if not first.get("delay") else T[i] + first["delay"], first, i)]
+    acts += [(T[j] + A.get("delay", 0), A, j) for j, A in acts_for(c, i, j1)]
+    acts.sort(key=lambda z: z[0])
+    changes, over = [], []
+    d_now = FACE.get(c.get("face"), 0); g_now = c.get("gait", "idle"); rot = 0
+    for k, (ta, A, j) in enumerate(acts):
+        nxt = acts[k + 1][0] if k + 1 < len(acts) else b
+        ch = {}
+        if "gait" in A: ch["gait"] = A["gait"]
+        if "face" in A: ch["dir"] = FACE[A["face"]]; ch["back"] = A["face"] == "back"; ch["turn"] = None
+        if "speed" in A: ch["sp"] = A["speed"]
+        if "pant" in A: ch["pant"] = bool(A["pant"])
+        if "pose" in A and k: ch["pose"] = A["pose"]
+        tgt = None
+        if "to" in A: tgt = [A["to"].get("x", cur[0]), A["to"].get("y", cur[1]), A["to"].get("w", cur[2])]
+        if "by" in A: tgt = [cur[0] + A["by"].get("x", 0), cur[1] + A["by"].get("y", 0), cur[2] * A["by"].get("scale", 1)]
+        if "exit" in A: tgt = [-cur[2] - 60 if A["exit"] == "left" else 1140, cur[1], cur[2]]
+        if tgt:
+            dur = A.get("dur", max(.3, line_end(j) - ta))
+            dx = tgt[0] - cur[0]; g = ch.get("gait", g_now)
+            if g in ("idle", "crouch") and "gait" not in A and not A.get("hop"): g = ch["gait"] = "walk"
+            if "face" not in A and abs(dx) > 4:
+                ch["dir"] = (1 if dx > 0 else -1) * (-1 if g == "backstep" else 1); ch["back"] = False; ch["turn"] = None
+            ease = A.get("ease", "power1.in" if "exit" in A else "sine.inOut")
+            J.append(f'tl.fromTo("#{cid}",{{x:{fx(cur[0] - x0)},y:{fx(cur[1] - y0)},scale:{fx(cur[2] / w0)},transformOrigin:"0px 0px"}},'
+                     f'{{x:{fx(tgt[0] - x0)},y:{fx(tgt[1] - y0)},scale:{fx(tgt[2] / w0)},duration:{dur:.3f},ease:"{ease}",immediateRender:false}},{ta:.3f});')
+            if A.get("hop"):  # กระโดดโค้งระหว่างเคลื่อนที่ (ขึ้นหลังคา/ข้ามของ)
+                hp = A["hop"]
+                J.append(f'tl.fromTo("#{cid}h",{{y:0}},{{y:{-hp},duration:{dur / 2:.3f},ease:"power2.out",immediateRender:false}},{ta:.3f});'
+                         f'tl.to("#{cid}h",{{y:0,duration:{dur / 2:.3f},ease:"power2.in"}},{ta + dur / 2:.3f});'
+                         f'tl.fromTo("#{cid}b",{{scaleY:.86,scaleX:1.08}},{{scaleY:1,scaleX:1,duration:.22,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false}},{ta + dur:.3f});')
+                over.append((ta, ta + dur, "air"))
+            stop = A.get("stop", (not track) and "exit" not in A)
+            if stop and ta + dur < nxt - .05: changes.append((ta + dur, {"gait": "crouch" if g == "crouch" else "idle"}))
+            cur = tgt
+        d_now = ch.get("dir", d_now)
+        look = A.get("look")
+        if A.get("react") == "look": look = "around"
+        if look is not None:
+            ch["look"] = look == "around"
+            if look != "around": ch["turn"] = {"back": -d_now if d_now else 0, "front": 0, "left": -1, "right": 1}.get(look, look)
+        elif k: ch["look"] = False
+        r = A.get("react")
+        if r == "jump":  # สะดุ้งกระโดด: ลอยขึ้น ขาพับ แล้วลงยุบตัว
+            J.append(f'tl.fromTo("#{cid}r",{{y:0}},{{y:{fx(-.2 * h0)},duration:.16,ease:"power2.out",immediateRender:false}},{ta:.3f});'
+                     f'tl.to("#{cid}r",{{y:0,duration:.22,ease:"power2.in"}},{ta + .16:.3f});'
+                     f'tl.fromTo("#{cid}b",{{scaleY:.86,scaleX:1.08}},{{scaleY:1,scaleX:1,duration:.25,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false}},{ta + .38:.3f});')
+            over.append((ta, ta + .38, "air"))
+        elif r == "trip":  # สะดุดล้มไปข้างหน้า (ค้างจนมี act ถัดไป -> ลุกขึ้นเอง)
+            rot = (d_now or 1) * 80
+            J.append(f'tl.fromTo("#{cid}r",{{rotation:0,x:0}},{{rotation:{rot},x:{fx((d_now or 1) * .25 * w0)},duration:.36,ease:"power2.in",transformOrigin:"50% 96%",immediateRender:false}},{ta:.3f});'
+                     f'tl.fromTo("#{cid}b",{{scaleY:1}},{{scaleY:.9,duration:.08,yoyo:true,repeat:1,ease:"power1.out",transformOrigin:"50% 100%",immediateRender:false}},{ta + .36:.3f});')
+            ch.setdefault("gait", "idle")
+        elif rot and k:  # ลุกขึ้นหลังล้ม
+            J.append(f'tl.fromTo("#{cid}r",{{rotation:{rot},x:{fx((1 if rot > 0 else -1) * .25 * w0)}}},{{rotation:0,x:0,duration:.4,ease:"back.out(1.6)",transformOrigin:"50% 96%",immediateRender:false}},{ta:.3f});')
+            rot = 0
+        if r == "pant": ch["pant"] = True
+        g_now = ch.get("gait", g_now)
+        changes.append((ta, ch))
+    # ---- ตัดเป็นช่วงท่า (segment) ----
+    changes.sort(key=lambda z: z[0])
+    bounds = sorted({a, b} | {t for t, _ in changes if a < t < b} | {t for o in over for t in o[:2] if a < t < b})
+    base = {"gait": c.get("gait", "idle"), "dir": FACE.get(c.get("face"), 0), "back": c.get("face") == "back", "turn": None,
+            "pose": {}, "sp": c.get("speed", 1), "pant": bool(c.get("pant")), "look": False}
+    segs, ci = [], 0
+    for n in range(len(bounds) - 1):
+        t0, t1 = bounds[n], bounds[n + 1]
+        while ci < len(changes) and changes[ci][0] <= t0 + 1e-6:
+            for kk, v in changes[ci][1].items():
+                if kk == "pose": base["pose"] = {**base["pose"], **v}
+                else: base[kk] = v
+            ci += 1
+        g = next((o[2] for o in over if o[0] <= t0 < o[1]), base["gait"])
+        o = {**opts, **base["pose"], "gait": g}
+        if base["dir"]: o["dir"] = base["dir"]
+        if base["back"]: o["back"] = True
+        if base["pant"]: o["pant"] = True
+        if base["turn"] is not None: o["turn"] = base["turn"]
+        if c.get("kind"): o["kind"] = c["kind"]
+        sg = {"t0": fx(t0), "t1": fx(t1), "o": o, "sp": base["sp"]}
+        if base["look"]: sg["look"] = 1
+        if still and g == "idle": sg["still"] = 1
+        if not c.get("blink", True) or still: sg["nb"] = 1
+        segs.append(sg)
+    J.append(f'motion("#{cid}",{json.dumps(segs, ensure_ascii=False)});')
+    w, h = w0, round(w0 * 400 / 260)
+    return (f'<div class="ch" id="{cid}" style="left:{x0}px;top:{y0}px;width:{w}px;height:{h}px;transform-origin:0 0">'
+            f'<div class="hp" id="{cid}h"><div class="br" id="{cid}b"><div class="rx" id="{cid}r"><div class="wk" id="{cid}w"></div></div></div></div>'
+            + (STRAIN.format(id=cid) if c.get("struggle") else "") + '</div>')
+
+def track_keys(sc, i, j1, a, b, ramp=.5):
+    """ความเร็วฉากเลื่อน (px/วิ ของพื้น) -> ช่วง [t0,t1,D0,D1,v0,v1] (เร่ง/ผ่อนความเร็วเป็นเส้นตรงใน ramp วิ)"""
+    chg = [(a, float(sc.get("track", 0)))] + [(T[j], float(L[j]["track"])) for j in range(i + 1, j1) if "track" in L[j]]
+    keys, D, v, t = [], 0.0, chg[0][1], a
+    for tc, vn in chg[1:]:
+        if tc > t: keys.append([t, tc, D, D + v * (tc - t), v, v]); D += v * (tc - t); t = tc
+        parts = [(v, 0.0), (0.0, vn)] if v * vn < 0 else [(v, vn)]
+        for (va, vb) in parts:
+            r = ramp * (abs(vb - va) / (abs(v - vn) or 1)); r = max(.05, r)
+            keys.append([t, t + r, D, D + (va + vb) / 2 * r, va, vb]); D += (va + vb) / 2 * r; t += r
+        v = vn
+    if b > t: keys.append([t, b, D, D + v * (b - t), v, v])
+    return [[fx(x) for x in k_] for k_ in keys]
+
 # ---------- ฉาก ----------
 scenes = []  # (sid, start_line, scene)
 for i, ln in enumerate(L):
@@ -151,7 +281,22 @@ for k, (i, sc) in enumerate(scenes):
     b = (T[scenes[k + 1][0]] - .05) if k + 1 < len(scenes) else END
     sid = f"sc{k + 1}"
     figs = ""; figs_g = ""  # figs_g = ตัวละครหลังกระจก (behind_glass)
+    j1 = scenes[k + 1][0] if k + 1 < len(scenes) else len(L)
+    TRK = track_keys(sc, i, j1, a, b) if (sc.get("track") or any("track" in L[jj] for jj in range(i + 1, j1))) else None
+    props_b, props_f = "", ""
+    for pi_, pr in enumerate(sc.get("props", [])):  # พร็อพ (PROPS ใน scenes.js)
+        MOTION["used"] = True
+        ph = (f'<div class="prop{" pl" if pr.get("scroll") else ""}"{" data-pf=1" if pr.get("scroll") else ""} data-prop="{esc(pr["p"])}" '
+              f'style="left:{pr.get("x", 400)}px;top:{pr.get("y", 1100)}px;width:{pr.get("w", 220)}px{";transform:scaleX(-1)" if pr.get("flip") else ""}"></div>')
+        if pr.get("front"): props_f += ph
+        else: props_b += ph
     for j, c in enumerate(sc.get("chars", [])):
+        if is_anim(c, i, j1, sc):
+            opts = dict(CAST.get(c.get("who", "N"), {})); opts.update(c.get("pose", {}))
+            cid = f"{sid}c{j}"; figs += motion_char(cid, c, opts, i, j1, a, b, bool(TRK))
+            if c.get("enter") == "fade":
+                J.append(f'tl.fromTo("#{cid}",{{opacity:0}},{{opacity:1,duration:.7,ease:"power1.in",immediateRender:false}},{max(a, T[i]):.3f});')
+            continue
         bgl = c.get("behind_glass"); still = False
         op = (bgl if isinstance(bgl, (int, float)) and not isinstance(bgl, bool) else .85) if bgl else 1
         opts = dict(CAST.get(c.get("who", "N"), {})); opts.update(c.get("pose", {}))
@@ -189,13 +334,59 @@ for k, (i, sc) in enumerate(scenes):
     if figs_g or bgn in FG_BGS: figs = f'{figs_g}<div class="fgw" data-fg="{bgn}"></div>{figs}'
     blanket = '<div class="blanket"></div>' if any(c.get("lying") for c in sc.get("chars", [])) else ""
     dim = f'<div class="dim" id="{sid}d"></div>' if k in FLK else ""
-    H.append(f'<div class="L" id="{sid}"><div class="cam"><div class="bgw" data-bg="{sc.get("bg", "cream")}"></div>{figs}{blanket}</div>{dim}</div>')
+    if TRK or props_b or props_f or sc.get("cam") or any("cam" in L[jj] for jj in range(i + 1, j1)) or sc.get("trans"):
+        MOTION["used"] = True
+        dmin = min(min(x[2], x[3]) for x in TRK) if TRK else 0; dmax = max(max(x[2], x[3]) for x in TRK) if TRK else 0
+        fast = bool(TRK) and max(abs(x[5]) for x in TRK) >= 350
+        if TRK and bgn in PAR_BGS:
+            bgh = f'<div class="bgw" data-parbg="{bgn}" data-par="{dmin:.0f},{dmax:.0f}"></div>'
+            fr = f'<div class="fgw" data-parf="{bgn}" data-par="{dmin:.0f},{dmax:.0f}"{" data-spd=1" if fast else ""}></div>'
+        else:
+            bgh = f'<div class="bgw" data-bg="{bgn}"></div>'; fr = ""
+        H.append(f'<div class="L" id="{sid}"><div class="hh"><div class="cam">{bgh}{props_b}{figs}{props_f}{fr}{blanket}</div></div>{dim}</div>')
+        if TRK:
+            J.append(f'track("#{sid}",{json.dumps(TRK)});')
+            for t0, t1, D0, D1, v0, v1 in TRK:  # กล้องโยกตามจังหวะวิ่ง + เส้นความเร็วตามความเร็ว
+                spd = min(.9, max(0, (max(abs(v0), abs(v1)) - 350) / 350))
+                if fast: J.append(f'tl.to("#{sid} .spd",{{opacity:{spd:.2f},duration:{min(.3, t1 - t0):.3f}}},{t0:.3f});')
+                if max(abs(v0), abs(v1)) >= 350 and t1 - t0 > .3:
+                    n = max(1, int((t1 - t0) / .26))
+                    J.append(f'tl.fromTo("#{sid} .hh",{{y:-5,rotation:-.35}},{{y:5,rotation:.35,duration:.26,yoyo:true,repeat:{n - 1},ease:"sine.inOut",immediateRender:false}},{t0:.3f});'
+                             f'tl.to("#{sid} .hh",{{y:0,rotation:0,duration:.2}},{t0 + n * .26:.3f});')
+    else:
+        H.append(f'<div class="L" id="{sid}"><div class="cam"><div class="bgw" data-bg="{sc.get("bg", "cream")}"></div>{figs}{blanket}</div>{dim}</div>')
     for n, (j, v) in enumerate(FLK.get(k, [])):
         nj = FLK[k][n + 1][0] if n + 1 < len(FLK[k]) else None  # บรรทัด flicker ถัดไปในฉากเดียวกันมาแทนที่
         ev = FL.events(T[j], T[nj] - .05 if nj is not None else b, FL.opts(v, j))
         J.append(f'flk("#{sid}",{json.dumps([list(e) for e in ev])});')
     J.append(f'pulse("#{sid}",{a:.3f},{b:.3f});')
-    J.append(f'show("#{sid}",{a:.3f},{b:.3f});tl.fromTo("#{sid} .cam",{{scale:1}},{{scale:{sc.get("push", 1.06)},duration:{b - a:.3f},ease:"none",immediateRender:false}},{a:.3f});')
+    tr = sc.get("trans") if k else None; b_ext = .35 if (k + 1 < len(scenes) and scenes[k + 1][1].get("trans") == "fade") else 0
+    cams = ([(a, sc["cam"])] if sc.get("cam") else []) + [(T[jj], L[jj]["cam"]) for jj in range(i + 1, j1) if "cam" in L[jj]]
+    if cams:  # กล้อง: ซูม/แพนไปที่จุด (x,y) ของฉาก ให้จุดนั้นอยู่กลางจอ
+        J.append(f'show("#{sid}",{a:.3f},{b + b_ext:.3f});')
+        cz = [1.0, 540.0, 960.0]
+        for tc, cm in cams:
+            fr_ = cm.get("from"); 
+            if fr_: cz = [fr_.get("z", cz[0]), fr_.get("x", cz[1]), fr_.get("y", cz[2])]
+            nz = [cm.get("z", cz[0]), cm.get("x", cz[1]), cm.get("y", cz[2])]
+            tf = lambda z: (min(0, max(1080 * (1 - z[0]), 540 - z[0] * z[1])), min(0, max(1920 * (1 - z[0]), 960 - z[0] * z[2])))
+            (ax, ay), (bx, by_) = tf(cz), tf(nz)
+            J.append(f'tl.fromTo("#{sid} .cam",{{scale:{cz[0]},x:{ax:.1f},y:{ay:.1f},transformOrigin:"0px 0px"}},{{scale:{nz[0]},x:{bx:.1f},y:{by_:.1f},duration:{cm.get("dur", .6)},ease:"{cm.get("ease", "power2.inOut")}",immediateRender:false}},{tc + cm.get("delay", 0):.3f});')
+            cz = nz
+    elif b_ext:
+        J.append(f'show("#{sid}",{a:.3f},{b + b_ext:.3f});tl.fromTo("#{sid} .cam",{{scale:1}},{{scale:{sc.get("push", 1.06)},duration:{b - a:.3f},ease:"none",immediateRender:false}},{a:.3f});')
+    else:
+        J.append(f'show("#{sid}",{a:.3f},{b:.3f});tl.fromTo("#{sid} .cam",{{scale:1}},{{scale:{sc.get("push", 1.06)},duration:{b - a:.3f},ease:"none",immediateRender:false}},{a:.3f});')
+    if tr:  # การเปลี่ยนช็อต: whip (แพนเร็ว+เบลอ) / punch (ซูมกระแทกเข้า) / fade (ซ้อนจาง)
+        MOTION["used"] = True; prev = f"#sc{k}"
+        if tr in ("whip", "whip_left", "whip_right"):
+            MOTION["whip"] = True; dw = 1 if tr == "whip_right" else -1
+            J.append(f'tl.fromTo("{prev}",{{x:0}},{{x:{dw * 760},duration:.14,ease:"power2.in",immediateRender:false}},{a - .14:.3f});tl.set("{prev}",{{filter:"url(#hblur)"}},{a - .14:.3f});'
+                     f'tl.fromTo("#{sid}",{{x:{-dw * 760}}},{{x:0,duration:.2,ease:"power2.out",immediateRender:false}},{a:.3f});tl.set("#{sid}",{{filter:"url(#hblur)"}},{a:.3f});tl.set("#{sid}",{{filter:"none"}},{a + .16:.3f});')
+        elif tr == "punch":
+            J.append(f'tl.fromTo("#{sid}",{{scale:1.35}},{{scale:1,duration:.3,ease:"expo.out",immediateRender:false}},{a:.3f});')
+        elif tr == "fade":
+            J.append(f'tl.fromTo("#{sid}",{{opacity:0}},{{opacity:1,duration:.35,ease:"power1.inOut",immediateRender:false}},{a:.3f});')
     if sc.get("shake"):
         J.append(f'tl.fromTo("#{sid} .cam",{{x:-12}},{{x:12,duration:.05,yoyo:true,repeat:9,ease:"none",immediateRender:false}},{T[i]:.3f});')
 
@@ -289,11 +480,63 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1B1E2E}
 .w{white-space:nowrap}
 """
 
+MCSS = """.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.wk>.k{visibility:hidden}.wk>.k svg{overflow:visible}
+.pl{position:absolute;inset:0}.prop{position:absolute}.prop svg{width:100%;height:auto;overflow:visible}.spd{opacity:0}"""
+MJS = """
+// ---- motion runtime (build.py) ----
+const ACTOR=o=>((typeof ACTORS!=="undefined"&&o.kind&&ACTORS[o.kind])||kid)(o);
+const MFPS=30, MPH=16; let _mN=0;
+function motion(sel,segs){
+  const box=document.querySelector(sel+"w"), fr=new Map(); let last=-1, ph=0, turnPrev=null, tT=0;
+  const get=o=>{const k=JSON.stringify(o); if(!fr.has(k)){const d=document.createElement("div");d.className="k";d.innerHTML=ACTOR(o);box.appendChild(d);fr.set(k,fr.size);} return fr.get(k);};
+  segs.forEach((s,n)=>{
+    const g=GAIT[s.o.gait]||GAIT.idle, P=g.P/(s.sp||1), cyc=g.S>0, side=!!s.o.dir;
+    const baseTurn=s.o.turn!==undefined?s.o.turn:(cyc&&side?s.o.dir*.55:0);
+    const from=turnPrev===null?baseTurn:turnPrev;
+    for(let f=Math.ceil(s.t0*MFPS-1e-6); f/MFPS<s.t1-1e-6; f++){
+      const t=f/MFPS, dt=t-s.t0;
+      const p=s.still?0:Math.floor((((ph+dt/P)%1)+1)%1*MPH)/MPH;
+      let tu=baseTurn;
+      if(s.look) tu=Math.round(.9*Math.sin(dt/1.5*Math.PI*2)*4)/4;
+      else if(dt<.18&&from!==baseTurn) tu=Math.round((from+(baseTurn-from)*dt/.18)*4)/4;
+      const o={...s.o, phase:p, turn:tu};
+      if(!s.nb&&!cyc&&s.o.gait!=="air"&&["norm","up","side","shock","sad","worry",undefined].includes(s.o.eye)&&((t+1.3)%2.9)<.12){o.eye="blink"; if(o.lamp===true)o.lamp="lens";}
+      if(o.back) delete o.turn;
+      const idx=get(o); if(idx!==last){tl.set(box,{attr:{"data-f":idx}},t);last=idx;}
+    }
+    ph+=(s.t1-s.t0)/P; turnPrev=baseTurn; if(segs[n+1]&&segs[n+1].look)turnPrev=0;
+  });
+  if(!box.hasAttribute("data-f"))box.setAttribute("data-f",0);
+  _mN=Math.max(_mN,fr.size);
+}
+function motionCss(){let c="";for(let i=0;i<_mN;i++)c+=`.wk[data-f="${i}"]>.k:nth-child(${i+1}){visibility:visible}`;const st=document.createElement("style");st.textContent=c;document.head.appendChild(st);}
+function parBuild(e,front){
+  const P=PAR[e.dataset.parbg||e.dataset.parf], [d0,d1]=e.dataset.par.split(",").map(Number);
+  const lay=(L,cls)=>{const a=Math.min(L.f*d0,L.f*d1), b=Math.max(L.f*d0,L.f*d1)+1080;
+    return `<div class="pl ${cls||""}" data-pf="${L.f}">${_tileUse(L.tile(),L.w,Math.floor(a/L.w),Math.floor(b/L.w))}</div>`;};
+  let h=front?"":P.sky(); for(const L of P.layers) if(!!L.front===!!front) h+=lay(L);
+  if(front){ if(e.dataset.spd) h+=lay({f:2.6,w:1600,tile:_speedLines},"spd"); if(P.over) h+=P.over(); }
+  e.innerHTML=h;
+}
+function track(sel,keys){
+  const r=document.querySelector(sel), ls=r.querySelectorAll("[data-pf]");
+  ls.forEach(el=>{const f=+el.dataset.pf; keys.forEach(([t0,t1,D0,D1,v0,v1])=>{ if(D0===D1) return;
+    const e=(v0===v1)?"none":(u=>(v0*u+(v1-v0)*u*u/2)/((v0+v1)/2));
+    tl.fromTo(el,{x:-f*D0},{x:-f*D1,duration:t1-t0,ease:e,immediateRender:false},t0);});
+    tl.set(el,{x:-f*keys[0][2]},keys[0][0]);});
+}
+document.querySelectorAll("[data-parbg]").forEach(e=>parBuild(e,false));
+document.querySelectorAll("[data-parf]").forEach(e=>parBuild(e,true));
+document.querySelectorAll("[data-prop]").forEach(e=>{const P=PROPS[e.dataset.prop];if(P)e.innerHTML=`<svg viewBox="0 0 ${P.w} ${P.h}">${P.svg()}</svg>`;});
+"""
+if MOTION["used"]:
+    CSS += MCSS
+    J.append("motionCss();")
 page = f"""<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
 <!-- สร้างโดย tools/story/build.py จาก story.json — แก้ที่ story.json แทน -->
 <script src="assets/lib/gsap.min.js"></script><script src="assets/lib/kid.js"></script><script src="assets/lib/scenes.js"></script>
 <style>{CSS}</style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="1080" data-height="1920">
+{'<svg width="0" height="0" style="position:absolute"><filter id="hblur" x="-10%" width="120%"><feGaussianBlur stdDeviation="34 0"/></filter></svg>' if MOTION["whip"] else ""}<div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="1080" data-height="1920">
 <audio id="vo" src="assets/audio/mix.wav" data-start="0" data-duration="{END}" data-volume="1"></audio>
 {chr(10).join(H)}
 </div>
@@ -304,7 +547,7 @@ document.querySelectorAll("[data-fg]").forEach(e=>e.innerHTML=(typeof FG!=="unde
 document.querySelectorAll("[data-glass]").forEach(e=>{{const g=typeof GLASS!=="undefined"&&GLASS[e.dataset.glass];if(g)e.style.clipPath=`inset(${{g[1]}}px ${{1080-g[0]-g[2]}}px ${{1920-g[1]-g[3]}}px ${{g[0]}}px)`;}});
 document.querySelectorAll("[data-glassy]").forEach(e=>e.style.opacity=e.dataset.glassy);
 document.querySelectorAll(".blanket").forEach(e=>e.innerHTML=BLANKET);
-window.__timelines=window.__timelines||{{}};
+{MJS if MOTION["used"] else ""}window.__timelines=window.__timelines||{{}};
 const tl=gsap.timeline({{paused:true}});window.__timelines["main"]=tl;
 const show=(e,a,b)=>{{tl.set(e,{{visibility:"visible"}},a);if(b!==undefined)tl.set(e,{{visibility:"hidden"}},b);}};
 const blink=(e,a)=>{{tl.set(e,{{visibility:"visible"}},a);tl.set(e,{{visibility:"hidden"}},a+.12);}};
