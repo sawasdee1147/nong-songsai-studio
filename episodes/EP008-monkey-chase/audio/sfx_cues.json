@@ -1,0 +1,87 @@
+[
+ {
+  "sfx": "tick",
+  "at": 1.936,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 7.674,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 10.121,
+  "gain_db": -26
+ },
+ {
+  "sfx": "thud",
+  "at": 10.321,
+  "gain_db": -18
+ },
+ {
+  "sfx": "thud",
+  "at": 10.971,
+  "gain_db": -16
+ },
+ {
+  "sfx": "whoosh",
+  "at": 12.952,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 12.982,
+  "gain_db": -18
+ },
+ {
+  "sfx": "whoosh",
+  "at": 27.415,
+  "gain_db": -26
+ },
+ {
+  "sfx": "pop",
+  "at": 33.814,
+  "gain_db": -20
+ },
+ {
+  "sfx": "pop",
+  "at": 36.531,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 39.844,
+  "gain_db": -26
+ },
+ {
+  "sfx": "pop",
+  "at": 43.338,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 48.906,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 48.936,
+  "gain_db": -18
+ },
+ {
+  "sfx": "pop",
+  "at": 51.978,
+  "gain_db": -20
+ },
+ {
+  "sfx": "glint",
+  "at": 55.702,
+  "gain_db": -18
+ },
+ {
+  "sfx": "ding",
+  "at": 57.152,
+  "gain_db": -20
+ }
+]

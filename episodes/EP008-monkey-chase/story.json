@@ -1,0 +1,915 @@
+{
+ "mood": "warm",
+ "motion": true,
+ "next": "เรื่องใหม่เร็วๆนี้",
+ "cast": {
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "K": {
+   "kind": "monkey",
+   "eye": "norm",
+   "mo": "smile"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "lines": [
+  {
+   "cap": "ลิงตัวนั้น ยิ้มให้คุณทำไม?",
+   "scene": {
+    "bg": "market_side",
+    "track": 130,
+    "cam": {
+     "from": {
+      "z": 1.0,
+      "x": 540,
+      "y": 960
+     },
+     "z": 1.4,
+     "x": 520,
+     "y": 780,
+     "dur": 2.0
+    },
+    "chars": [
+     {
+      "who": "M",
+      "id": "M1",
+      "x": 560,
+      "y": 562,
+      "w": 230,
+      "face": "left",
+      "scroll": true,
+      "watch": "N"
+     },
+     {
+      "who": "K",
+      "id": "K1",
+      "x": 1200,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "scroll": true
+     },
+     {
+      "who": "K",
+      "id": "K2",
+      "x": 1500,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "scroll": true
+     },
+     {
+      "who": "K",
+      "id": "K3",
+      "x": 1800,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "scroll": true
+     },
+     {
+      "who": "N",
+      "x": 200,
+      "y": 842,
+      "w": 380,
+      "gait": "walk",
+      "face": "right",
+      "hold": "bag",
+      "pose": {
+       "mo": "smile"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "cap": "บ่ายสามครึ่ง คุณถือถุงขนมเดินตลาด!",
+   "clock": {
+    "t": "15:35",
+    "s": "ตลาดลพบุรี (สมมติ)"
+   },
+   "cam": {
+    "z": 1.0,
+    "x": 540,
+    "y": 960,
+    "dur": 0.6
+   },
+   "act": {
+    "N": {
+     "pose": {
+      "arm": "raise",
+      "mo": "smile"
+     }
+    }
+   }
+  },
+  {
+   "cap": "ที่นี่ลพบุรี มีลิงแสมเต็มเมือง!",
+   "act": {
+    "N": {
+     "pose": {
+      "arm": "down",
+      "eye": "norm",
+      "mo": "smile"
+     }
+    }
+   }
+  },
+  {
+   "cap": "คุณเลยยิ้มตอบ ทักทายมันกลับ!",
+   "scene": {
+    "bg": "market_side",
+    "track": 60,
+    "trans": "punch",
+    "push": 1.04,
+    "chars": [
+     {
+      "who": "M",
+      "x": 700,
+      "y": 1077,
+      "w": 220,
+      "face": "left",
+      "watch": "N"
+     },
+     {
+      "who": "N",
+      "x": 40,
+      "y": 842,
+      "w": 380,
+      "gait": "walk",
+      "face": "right",
+      "hold": "bag",
+      "pose": {
+       "arm": "point",
+       "mo": "grin",
+       "eye": "norm"
+      }
+     }
+    ]
+   },
+   "act": {
+    "N": {
+     "to": {
+      "x": 300
+     },
+     "dur": 2.0
+    },
+    "M": {
+     "gait": "backstep",
+     "face": "left",
+     "to": {
+      "x": 790
+     },
+     "dur": 2.0
+    }
+   }
+  },
+  {
+   "cap": "แต่ลิงสิบตัว กระโดดลงมาหาคุณ!",
+   "scene": {
+    "bg": "market_side",
+    "trans": "punch",
+    "push": 1.05,
+    "shake": true,
+    "chars": [
+     {
+      "who": "N",
+      "x": 40,
+      "y": 842,
+      "w": 380,
+      "face": "right",
+      "hold": "bag",
+      "pose": {
+       "arm": "belly",
+       "eye": "shock",
+       "brow": "shock",
+       "mo": "shock",
+       "ah": "zig"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K1",
+      "x": 300,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "watch": "N",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K2",
+      "x": 430,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K3",
+      "x": 560,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "watch": "N",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K4",
+      "x": 690,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K5",
+      "x": 820,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "watch": "N",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K6",
+      "x": 950,
+      "y": 577,
+      "w": 220,
+      "face": "left",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     }
+    ]
+   },
+   "act": {
+    "K": {
+     "to": {
+      "y": 1077
+     },
+     "hop": 70,
+     "dur": 0.55,
+     "delay": 0.15,
+     "face": "left"
+    },
+    "N": {
+     "react": "jump",
+     "delay": 0.5
+    }
+   },
+   "sfx": [
+    [
+     "thud",
+     0.7,
+     -16
+    ]
+   ]
+  },
+  {
+   "cap": "คุณตกใจ รีบวิ่งหนีสุดชีวิต!",
+   "scene": {
+    "bg": "market_side",
+    "track": 680,
+    "trans": "whip",
+    "cam": {
+     "from": {
+      "z": 1.0,
+      "x": 540,
+      "y": 960
+     },
+     "z": 1.12,
+     "x": 500,
+     "y": 1000,
+     "dur": 0.8
+    },
+    "props": [
+     {
+      "p": "umbrella",
+      "x": 1700,
+      "y": 742,
+      "w": 400,
+      "scroll": true
+     },
+     {
+      "p": "fruit_stall",
+      "x": 2900,
+      "y": 780,
+      "w": 560,
+      "scroll": true,
+      "front": true
+     }
+    ],
+    "chars": [
+     {
+      "who": "K",
+      "id": "K1",
+      "x": 40,
+      "y": 606,
+      "w": 200,
+      "gait": "run",
+      "face": "right"
+     },
+     {
+      "who": "K",
+      "id": "K2",
+      "x": 330,
+      "y": 606,
+      "w": 200,
+      "gait": "run",
+      "face": "right"
+     },
+     {
+      "who": "K",
+      "id": "K3",
+      "x": -230,
+      "y": 1047,
+      "w": 240,
+      "gait": "run",
+      "face": "right",
+      "watch": "N"
+     },
+     {
+      "who": "K",
+      "id": "K4",
+      "x": -40,
+      "y": 1047,
+      "w": 240,
+      "gait": "run",
+      "face": "right",
+      "watch": "N"
+     },
+     {
+      "who": "N",
+      "x": 300,
+      "y": 842,
+      "w": 380,
+      "gait": "run",
+      "face": "right",
+      "hold": "bag",
+      "glow": true,
+      "pose": {
+       "eye": "shock",
+       "brow": "shock",
+       "mo": "shock",
+       "ah": "zig"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "cap": "ลอดแผงผลไม้ ลิงโดดตามบนหลังคา!",
+   "cam": {
+    "z": 1.2,
+    "x": 520,
+    "y": 1050,
+    "dur": 0.6
+   },
+   "act": {
+    "N": {
+     "look": "back"
+    }
+   }
+  },
+  {
+   "cap": "ลิงโกรธคุณเหรอ ทำไมตามติด!",
+   "cam": {
+    "z": 1.3,
+    "x": 460,
+    "y": 1030,
+    "dur": 0.5
+   },
+   "act": {
+    "N": {
+     "look": "back",
+     "speed": 1.2,
+     "pose": {
+      "eye": "shock",
+      "brow": "worry",
+      "mo": "o",
+      "ah": "?"
+     }
+    }
+   }
+  },
+  {
+   "cap": "คุณหักซ้ายหักขวา ลิงก็เลี้ยวตามเป๊ะ!",
+   "track": 560,
+   "cam": {
+    "z": 1.1,
+    "x": 480,
+    "y": 1040,
+    "dur": 0.7
+   },
+   "act": {
+    "N": {
+     "to": {
+      "x": 90
+     },
+     "dur": 1.4,
+     "look": "back"
+    },
+    "K": {
+     "watch": "N"
+    },
+    "K3": {
+     "to": {
+      "x": -20
+     },
+     "dur": 1.4
+    },
+    "K4": {
+     "to": {
+      "x": 180
+     },
+     "dur": 1.4
+    }
+   }
+  },
+  {
+   "cap": "เดี๋ยวนะ ลิงมองอะไรอยู่?",
+   "track": 0,
+   "cam": {
+    "z": 1.5,
+    "x": 300,
+    "y": 1130,
+    "dur": 0.9
+   },
+   "act": {
+    "N": {
+     "gait": "backstep",
+     "speed": 0.8,
+     "to": {
+      "x": 330
+     },
+     "dur": 2.0,
+     "pose": {
+      "arm": "raise",
+      "eye": "side",
+      "brow": "worry",
+      "mo": "flatlow",
+      "ah": "?"
+     }
+    },
+    "K": {
+     "gait": "idle"
+    }
+   }
+  },
+  {
+   "cap": "กฎสำคัญ *เก็บถุงให้มิด!*",
+   "rule": true,
+   "track": 380,
+   "cam": {
+    "z": 1.0,
+    "x": 540,
+    "y": 960,
+    "dur": 0.5
+   },
+   "act": {
+    "N": {
+     "gait": "backstep",
+     "speed": 1.6,
+     "face": "left",
+     "hold": "bag",
+     "pose": {
+      "arm": "belly",
+      "eye": "shock",
+      "brow": "worry",
+      "mo": "o",
+      "ah": "zig"
+     }
+    },
+    "K": {
+     "gait": "run",
+     "face": "right"
+    }
+   }
+  },
+  {
+   "cap": "คุณมุดหลังร่ม ยัดถุงเข้าไปในเสื้อ!",
+   "scene": {
+    "bg": "market_side",
+    "trans": "fade",
+    "push": 1.04,
+    "cam": {
+     "from": {
+      "z": 1.3,
+      "x": 620,
+      "y": 1100
+     },
+     "z": 1.0,
+     "x": 540,
+     "y": 960,
+     "dur": 1.4
+    },
+    "props": [
+     {
+      "p": "umbrella",
+      "x": 250,
+      "y": 560,
+      "w": 520,
+      "front": true
+     }
+    ],
+    "chars": [
+     {
+      "who": "K",
+      "id": "K1",
+      "x": -20,
+      "y": 1077,
+      "w": 220,
+      "face": "right",
+      "look": "around",
+      "pose": {
+       "eye": "norm",
+       "mo": "o"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K2",
+      "x": 160,
+      "y": 1077,
+      "w": 220,
+      "face": "right",
+      "look": "around",
+      "pose": {
+       "eye": "norm",
+       "mo": "smile"
+      }
+     },
+     {
+      "who": "K",
+      "id": "K3",
+      "x": 60,
+      "y": 577,
+      "w": 220,
+      "face": "right",
+      "look": "around",
+      "pose": {
+       "eye": "norm",
+       "mo": "smile"
+      }
+     },
+     {
+      "who": "N",
+      "x": 560,
+      "y": 880,
+      "w": 360,
+      "gait": "crouch",
+      "face": "left",
+      "hold": "bag",
+      "pose": {
+       "arm": "belly",
+       "eye": "side",
+       "brow": "worry",
+       "mo": "o",
+       "ah": "droop"
+      }
+     }
+    ]
+   },
+   "act": {
+    "N": {
+     "hold": "shirt",
+     "delay": 0.9
+    }
+   }
+  },
+  {
+   "cap": "เดินช้าๆ ลิงเริ่มหมดสนใจ แยกย้ายไป!",
+   "act": {
+    "K": {
+     "scatter": {
+      "keep": [
+       "K3"
+      ]
+     }
+    },
+    "K3": {
+     "look": "front",
+     "react": "tilt"
+    },
+    "N": {
+     "gait": "walk",
+     "speed": 0.7,
+     "to": {
+      "x": 700
+     },
+     "hold": "shirt",
+     "pose": {
+      "eye": "norm",
+      "brow": "norm",
+      "mo": "smile",
+      "ah": "?"
+     }
+    }
+   }
+  },
+  {
+   "cap": "ลิงไม่ได้โกรธคุณ มันตามถุง!",
+   "cam": {
+    "z": 1.35,
+    "x": 870,
+    "y": 1050,
+    "dur": 0.7
+   },
+   "act": {
+    "N": {
+     "look": "back",
+     "pose": {
+      "eye": "spark",
+      "brow": "up",
+      "mo": "o",
+      "ah": "!"
+     }
+    },
+    "K3": {
+     "watch": null,
+     "look": "left"
+    }
+   },
+   "sfx": [
+    [
+     "pop",
+     0.1
+    ]
+   ]
+  },
+  {
+   "cap": "งานวิจัย ลิงมักเข้าหาคนมีของกิน!",
+   "track": 150,
+   "card": {
+    "k": "ลิงแสมในสิงคโปร์ เข้าหาคนที่มีอาหารหรือห่ออาหาร",
+    "n": "65.5",
+    "u": "%",
+    "src": "Sha et al. 2009 · American Journal of Primatology"
+   },
+   "cam": {
+    "z": 1.0,
+    "x": 540,
+    "y": 960,
+    "dur": 0.7
+   },
+   "act": {
+    "N": {
+     "gait": "walk",
+     "speed": 0.8,
+     "face": "right",
+     "look": "front",
+     "hold": "shirt",
+     "pose": {
+      "eye": "norm",
+      "brow": "up",
+      "mo": "smile",
+      "ah": "?"
+     }
+    }
+   }
+  },
+  {
+   "cap": "ลิงตัวที่ยิ้ม โผล่ประชิด! คุณสะดุ้ง!",
+   "scene": {
+    "bg": "market_side",
+    "track": 150,
+    "trans": "punch",
+    "chars": [
+     {
+      "who": "M",
+      "id": "M1",
+      "x": 330,
+      "y": 1077,
+      "w": 220,
+      "enter": "left",
+      "gait": "run",
+      "face": "right",
+      "watch": "N"
+     },
+     {
+      "who": "N",
+      "x": 700,
+      "y": 880,
+      "w": 360,
+      "gait": "walk",
+      "face": "right",
+      "hold": "shirt",
+      "pose": {
+       "eye": "norm",
+       "brow": "up",
+       "mo": "smile",
+       "ah": "?"
+      }
+     }
+    ]
+   },
+   "act": {
+    "N": {
+     "react": "jump",
+     "delay": 0.8,
+     "pose": {
+      "eye": "shock",
+      "brow": "shock",
+      "mo": "shock",
+      "ah": "zig"
+     }
+    }
+   }
+  },
+  {
+   "cap": "ลิงหลายชนิด ยิ้มโชว์ฟันตอนกลัวหรือยอม!",
+   "card": {
+    "k": "ยิ้มโชว์ฟันของลิงบาร์บารี คือ",
+    "n": "กลัว/ยอม",
+    "u": "",
+    "src": "Maréchal et al. 2017 · PeerJ"
+   },
+   "cam": {
+    "z": 1.5,
+    "x": 380,
+    "y": 870,
+    "dur": 0.7
+   },
+   "act": {
+    "M1": {
+     "gait": "backstep",
+     "face": "right",
+     "to": {
+      "x": 300
+     },
+     "dur": 2.4
+    },
+    "N": {
+     "gait": "walk",
+     "speed": 0.6,
+     "to": {
+      "x": 680
+     },
+     "hold": "shirt",
+     "pose": {
+      "eye": "up",
+      "brow": "up",
+      "mo": "o",
+      "ah": "?"
+     }
+    }
+   }
+  },
+  {
+   "cap": "ท่าทางมันกลัวคุณ แต่ก็ยังอยากได้ถุง!",
+   "track": 220,
+   "cam": {
+    "z": 1.0,
+    "x": 540,
+    "y": 960,
+    "dur": 0.7
+   },
+   "act": {
+    "M1": {
+     "gait": "walk",
+     "speed": 0.6,
+     "face": "right",
+     "to": {
+      "x": 330
+     },
+     "dur": 2.0
+    },
+    "N": {
+     "gait": "backstep",
+     "speed": 0.8,
+     "to": {
+      "x": 760
+     },
+     "dur": 1.0,
+     "hold": "shirt",
+     "pose": {
+      "eye": "side",
+      "brow": "worry",
+      "mo": "flatlow",
+      "ah": "?"
+     }
+    }
+   }
+  },
+  {
+   "cap": "คุณโล่งอก แต่ชายถุงโผล่ออกมานิด!",
+   "scene": {
+    "bg": "market_side",
+    "track": 150,
+    "trans": "whip_right",
+    "props": [
+     {
+      "p": "fruit_stall",
+      "x": 600,
+      "y": 780,
+      "w": 560,
+      "scroll": true
+     }
+    ],
+    "chars": [
+     {
+      "who": "B",
+      "x": 40,
+      "y": 1150,
+      "w": 170,
+      "gait": "walk",
+      "speed": 0.8,
+      "face": "right",
+      "watch": "N"
+     },
+     {
+      "who": "N",
+      "x": 330,
+      "y": 842,
+      "w": 380,
+      "gait": "walk",
+      "face": "right",
+      "hold": "shirt_peek",
+      "glow": true,
+      "pose": {
+       "arm": "belly",
+       "mo": "smile",
+       "eye": "norm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "cap": "ลิงตัวเล็กหันขวับ! คุณรีบยัดถุงกลับ!",
+   "cam": {
+    "z": 1.5,
+    "x": 250,
+    "y": 1190,
+    "dur": 0.25,
+    "ease": "power3.out"
+   },
+   "act": {
+    "B": {
+     "gait": "idle",
+     "react": "tilt",
+     "delay": 0.9
+    },
+    "N": {
+     "hold": "shirt",
+     "react": "jump",
+     "delay": 0.5,
+     "pose": {
+      "arm": "belly",
+      "eye": "shock",
+      "brow": "shock",
+      "mo": "shock"
+     }
+    }
+   },
+   "sfx": [
+    [
+     "pop",
+     0.05
+    ]
+   ]
+  },
+  {
+   "cap": "รู้เรื่องทั้งหมดแล้ว!",
+   "outro": true,
+   "cam": {
+    "z": 1.0,
+    "x": 540,
+    "y": 960,
+    "dur": 0.5
+   }
+  },
+  {
+   "cap": "พวกมึงฉลาดขึ้นแล้วนะ!"
+  }
+ ]
+}
