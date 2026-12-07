@@ -208,9 +208,167 @@ function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smi
    <path d="M104 245 Q150 222 196 245 L204 312 Q150 328 96 312Z" fill="${HOOD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
    ${pocket?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
    ${strings?`<path d="M138 236 L136 262 M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:""}`;
-  const out=`<svg viewBox="20 -40 260 400"${lamp===true?' style="overflow:visible"':""}><g transform="rotate(${tilt} 150 220)">
+  const out=`<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="rotate(${tilt} 150 220)">
    <ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"/>
    ${hairBack}${body}${front?"":arms(arm)+joints}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints:""}${push?pushArm(push):""}${extra}</g></svg>`;
+  [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
+  if(silhouette) return silWrap(out,SKINS[skin]||skin);
+  return out;
+}
+
+// ===================== ท่าเคลื่อนไหว (motion) — เพิ่ม 2026-12-07 =====================
+// kid({gait, phase, dir, turn, back, sweat, pant}) วาด "ภาพหนึ่งเฟรม" ของท่าเดิน/วิ่ง/ยืนหายใจ ที่จังหวะ phase (0..1 = หนึ่งรอบ)
+// ค่าเริ่มต้น (ไม่ใส่ gait/turn/back/sweat) = kidStill() เดิมทุกตัวอักษร -> ภาพตอนเก่าไม่เปลี่ยน
+// ขาเป็น 2 ท่อน (ต้นขา/หน้าแข้ง) งอเข่าด้วย IK เท้าแตะพื้นจริงช่วงยืน · แขน 2 ท่อน (ต้นแขน/แขนท่อนล่าง) งอศอก
+// ตัวโยกขึ้นลง + squash/stretch · หัว/ผมชี้/เชือกฮู้ดเด้งตามหลัง (follow-through) · ฝุ่นที่เท้าตอนวิ่ง · เงาหดตอนลอย
+const GAIT={ // P = วินาที/รอบ (build.py/scenes.js ใช้ค่านี้) S = ครึ่งก้าว lift = ยกเท้า bob = ตัวโยก duty = สัดส่วนเท้าแตะพื้น
+  idle:    {P:2.6, S:0,  lift:0,  bob:0,   duty:1,   low:0,  lean:0,  arm:0,   bend:0,    sq:.014},
+  walk:    {P:.92, S:15, lift:11, bob:4.5, duty:.58, low:1,  lean:4,  arm:.55, bend:.35,  sq:.03},
+  run:     {P:.5,  S:26, lift:22, bob:9,   duty:.36, low:4,  lean:12, arm:1.0, bend:1.6,  sq:.06},
+  sneak:   {P:1.3, S:12, lift:14, bob:2.5, duty:.62, low:10, lean:9,  arm:0,   bend:0,    sq:.02},
+  backstep:{P:1.05,S:10, lift:8,  bob:3,   duty:.6,  low:2,  lean:-5, arm:.4,  bend:.3,   sq:.025},
+  crouch:  {P:1.7, S:0,  lift:0,  bob:0,   duty:1,   low:17, lean:4,  arm:0,   bend:0,    sq:.02},
+  air:     {P:1,   S:0,  lift:0,  bob:0,   duty:1,   low:0,  lean:6,  arm:0,   bend:0,    sq:0},
+};
+const _f1=v=>Math.round(v*10)/10;
+function _leg(H,F,bendX,L1=17,L2=17){ // IK 2 ท่อน: สะโพก H -> เท้า F, เข่างอไปทาง bendX (+1 ขวา / -1 ซ้าย)
+  let dx=F[0]-H[0], dy=F[1]-H[1], d=Math.hypot(dx,dy)||1; const L=L1+L2-.01;
+  if(d>L){F=[H[0]+dx*L/d,H[1]+dy*L/d];dx=F[0]-H[0];dy=F[1]-H[1];d=L;}
+  const a=(L1*L1-L2*L2+d*d)/(2*d), h=Math.sqrt(Math.max(0,L1*L1-a*a));
+  let nx=-dy/d, ny=dx/d; if(nx*bendX<0){nx=-nx;ny=-ny;}
+  return [F,[H[0]+dx*a/d+nx*h, H[1]+dy*a/d+ny*h]];
+}
+function kidMotion(o){
+  let {gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
+       skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false,
+       back=false,sweat=false,pant=false}=o;
+  const gn=GAIT[o.gait]?o.gait:"idle", g=GAIT[gn], TAU=Math.PI*2;
+  const dir=o.dir>0?1:o.dir<0?-1:0, side=dir!==0, cyc=g.S>0;
+  let p=(((o.phase||0)%1)+1)%1; if(gn==="backstep") p=1-p;
+  const turn=back?0:(o.turn!==undefined?o.turn:(cyc?dir*.55:0));
+  if(mannequin||silhouette){ah="none";gl="none";pocket=false;strings=false;hair="bald";}
+  if(silhouette){eye="none";brow="none";mo="none";}
+  const saved=[SKIN,HAIR,HOOD,HOODD,ARMC,MANQ];
+  if(mannequin&&skin==="nong") skin="#EDE4D3";
+  if(silhouette){skin=typeof silhouette==="string"?silhouette:"#0E1020";top=skin;}
+  MANQ=!!mannequin; ARMC=mannequin?(SKINS[skin]||skin):"";
+  SKIN=SKINS[skin]||skin; HAIR=hairColor; HOOD=top; HOODD=(top==="#FF8C69")?"#E0704F":shade(top,.86);
+  const Hh=HAIRS[hair]||HAIRS.nong, ghost=skin==="ghost"||mannequin||silhouette;
+  // ---- จังหวะตัว: โยก / squash-stretch / หัวและผมตามหลัง ----
+  let by=0, sx=1, sy=1, hy=0, hr=0, ahr=0, str=0, air=0;
+  const lean=(side?dir:0)*g.lean + (gn==="crouch"?0:0);
+  if(cyc){
+    const pk=gn==="run"?(g.duty+.5)/2:g.duty/2, c2=Math.cos(2*TAU*(p-pk));
+    by=-g.bob*(.5+.5*c2);                       // ลบ = ตัวลอยขึ้น
+    sy=1+g.sq*c2; sx=(1-g.sq*.6*c2)*(side?.93:1); // บนสุด = ยืด, ล่างสุด = ยุบ · ด้านข้างตัวแคบลงนิด (3/4)
+    hy=g.bob*.4*Math.cos(2*TAU*(p-pk-.09))-g.bob*.1; // หัวตามหลังตัวเล็กน้อย
+    hr=(side?dir:1)*1.8*Math.sin(2*TAU*(p-pk-.1))+(side?dir*g.lean*.25:2.5*Math.sin(TAU*p));
+    ahr=-(side?dir:0)*g.lean*.9+(6+g.bob*1.1)*Math.sin(2*TAU*(p-pk-.16))*(side?dir:1);
+    str=-(side?dir:0)*g.lean*1.2+7*Math.sin(2*TAU*(p-pk-.2));
+    air=gn==="run"?Math.max(0,-by/g.bob-.55)/.45:0;
+  } else { // ยืน/หมอบ: หายใจ + โยกหัวเบาๆ ไม่นิ่งเป็นหิน (pant = หอบ ถี่และแรง)
+    const k=pant?2.6:1, b=Math.sin(TAU*p);
+    sy=1+g.sq*k*b; sx=1-g.sq*.45*k*b; by=-(pant?2.2:.8)*b;
+    hy=-(pant?3:1.4)*Math.sin(TAU*(p-.12)); hr=1.7*Math.sin(TAU*p+1.1)+(side?dir*2:0);
+    ahr=5*Math.sin(TAU*(p-.22)); str=4*Math.sin(TAU*(p-.25));
+    if(gn==="air"){sy=1.04;sx=.97;hy=-2;ahr=-14;str=-10;}
+  }
+  const low=g.low;
+  // ---- ขา ----
+  let legsSvg="";
+  const legP=(d)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(mannequin){
+    legsSvg=`<path d="M100 338 Q150 326 200 338 Q200 350 150 352 Q100 350 100 338Z" fill="#8A8F9E" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+   <rect x="143" y="${306+by}" width="14" height="${36-by}" fill="#B8BDC9" stroke="${INK}" stroke-width="5"/>`;
+  } else {
+    const hipY=314+low+by;
+    for(let k=0;k<2;k++){
+      const sgn=k?1:-1;
+      let H, F, bendX, foot;
+      if(gn==="air"){ // ลอยกลางอากาศ: เข่าพับขึ้น
+        H=[150+sgn*(side?7:20),hipY]; F=[H[0]+(side?-dir*10:sgn*6),hipY+16+(k?4:0)]; bendX=side?dir:sgn;
+      } else if(cyc){
+        const pl=(p+k*.5)%1; let fx, fy;
+        if(pl<g.duty){const u=pl/g.duty; fx=g.S*(1-2*u); fy=0;}
+        else {const u=(pl-g.duty)/(1-g.duty), e=u*u*(3-2*u); fx=-g.S+2*g.S*e; fy=-g.lift*Math.sin(Math.PI*u)*(gn==="run"&&u<.5?1.25:1);}
+        if(side){H=[150-dir*2+sgn*7,hipY]; F=[H[0]+dir*fx,342+fy]; bendX=dir;}
+        else {H=[150+sgn*22,hipY]; F=[H[0]+sgn*2,342+fy+(fx*.15)]; bendX=sgn;}
+      } else { // ยืน/หมอบ: เท้าแนบพื้น
+        H=[150+sgn*(side?9:22),hipY]; F=[150+sgn*(side?11:24)+(gn==="crouch"?sgn*6:0),342]; bendX=side?dir:sgn;
+      }
+      const [Fa,K]=_leg(H,F,bendX,cyc?20:17,cyc?20:17);
+      const fl=side?dir*15:sgn*16, ft=(cyc&&Fa[1]<340)?(side?4:2):0;
+      legsSvg+=legP(`M${_f1(H[0])} ${_f1(H[1])} L${_f1(K[0])} ${_f1(K[1])} L${_f1(Fa[0])} ${_f1(Fa[1])} l${fl} ${ft}`);
+    }
+  }
+  // ---- ฝุ่นที่เท้าตอนวิ่ง (ลอยไปข้างหลัง จางหาย) ----
+  let dust="";
+  if(gn==="run"&&side) for(let k=0;k<2;k++){
+    const age=((p-k*.5)%1+1)%1; if(age>.45) continue; const f=age/.45, x0=150+dir*(g.S-4)-dir*f*78;
+    dust+=[[0,0,1],[-dir*16,-6,.75],[-dir*30,2,.6]].map(([dx,dy,s])=>`<circle cx="${_f1(x0+dx*(1+f))}" cy="${_f1(338+dy-f*12)}" r="${_f1((5+13*f)*s)}" fill="#C9C3D6" opacity="${_f1((1-f)*.55*10)/10}"/>`).join("");
+  }
+  // ---- แขน ----
+  const sleeve=d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${ARMC||HOOD}" stroke-width="13" stroke-linecap="round"/>`;
+  const hand=(x,y)=>`<circle cx="${_f1(x)}" cy="${_f1(y)}" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="4.5"/>`;
+  const limb=(S0,a,bend,sgn)=>{ // a = ต้นแขนเหวี่ยงไปข้างหน้า (เรเดียน) bend = งอศอก
+    let E,Hd;
+    if(side){E=[S0[0]+dir*27*Math.sin(a),S0[1]+27*Math.cos(a)];Hd=[E[0]+dir*26*Math.sin(a+bend),E[1]+26*Math.cos(a+bend)];}
+    else {E=[S0[0]+sgn*(5+3*Math.abs(Math.sin(a))),S0[1]+27*Math.cos(a*.7)];Hd=[E[0]-sgn*(2+10*Math.sin(Math.min(bend,1.4))),E[1]+26*Math.cos((a+bend)*.75)];}
+    const C=[2*E[0]-(S0[0]+Hd[0])/2,2*E[1]-(S0[1]+Hd[1])/2];
+    return sleeve(`M${_f1(S0[0])} ${_f1(S0[1])} Q${_f1(C[0])} ${_f1(C[1])} ${_f1(Hd[0])} ${_f1(Hd[1])}`)+hand(Hd[0],Hd[1]);
+  };
+  const SL=side?[114,250]:[106,248], SR=side?[186,250]:[194,248];
+  let armsSvg, armsBack="";
+  const swing=(arm==="down"||arm==="swing");
+  if(!swing||push) armsSvg=arms(arm);
+  else if(cyc&&gn!=="sneak"){
+    const q=TAU*(p-.04), aL=-g.arm*Math.cos(q), aR=g.arm*Math.cos(q);
+    const bd=a=>g.bend+(gn==="walk"?.3*Math.max(0,a)/g.arm:.15*Math.sin(a));
+    const lA=limb(SL,aL,bd(aL),-1), rA=limb(SR,aR,bd(aR),1);
+    if(side){armsBack=dir>0?lA:rA; armsSvg=dir>0?rA:lA;} else armsSvg=lA+rA; // แขนฝั่งหลังอยู่หลังลำตัว
+  } else if(gn==="sneak"){ // เดินย่อง: ยกมือขึ้นหน้าอก นิ้วเขย่ง
+    const w=.12*Math.sin(TAU*p); armsSvg=limb(SL,1.05+w,1.55,-1)+limb(SR,.95-w,1.6,1);
+  } else if(gn==="crouch"){ armsSvg=limb(SL,.55,1.0,-1)+limb(SR,.45,1.1,1);
+  } else if(gn==="air"){ armsSvg=arms("up");
+  } else armsSvg=arms(arm);
+  if(front&&swing&&!push) armsSvg=arms(arm);
+  // ---- หัว ----
+  const t=Math.max(-1,Math.min(1,turn)), fx=_f1(20*t);
+  const hairBack=Hh.back?`<path d="${Hh.back}" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
+  const hairTop=Hh.top?`<g fill="${HAIR}" stroke="${INK}" stroke-width="6">${Hh.top}</g>`:"";
+  const hairFront=Hh.front?`<path d="${Hh.front}" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
+  const shine=(hair==="bald")?`<ellipse cx="120" cy="80" rx="22" ry="10" fill="#fff" opacity=".35"/>`:`<path d="M104 64 Q122 54 140 56" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>`;
+  const ear=(x)=>`<ellipse cx="${x}" cy="160" rx="10" ry="16" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>`;
+  const drops=(sweat||pant)?`<path d="M236 ${92+(pant?_f1(6*((p*2)%1)):0)} q12 22 0 30 q-12 -8 0 -30Z" fill="#9ED8FF" stroke="${INK}" stroke-width="4"/><path d="M64 ${104+(pant?_f1(6*((p*2+.5)%1)):0)} q10 18 0 25 q-10 -7 0 -25Z" fill="#9ED8FF" stroke="${INK}" stroke-width="4"/>`:"";
+  let head;
+  if(back){ // ด้านหลัง: ท้ายทอยผมดำ เห็นคอ/หู ไม่มีหน้า
+    head=`${hairTop}<circle cx="150" cy="140" r="90" fill="${SKIN}" stroke="${INK}" stroke-width="7"/>
+   ${hair==="bald"?shine:`<path d="M60 150 C52 72 102 46 150 46 C200 46 250 72 240 150 C236 182 222 198 206 206 Q150 192 94 206 C78 198 64 182 60 150Z" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>${shine}`}
+   ${ear(60)}${ear(240)}${gl==="none"?"":`<path d="M52 150 L70 152 M248 150 L230 152" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`}`;
+  } else {
+    const nearL=t>.05, nearR=t<-.05; // หันขวา = หูขวาไปอยู่หลังหัว
+    const feat=`${eyes(eye)}${glasses(gl,gdy,glint)}<g transform="translate(0 -9)">${brows(brow)}</g>${mouth(mo)}
+   ${ghost?"":`<ellipse cx="96" cy="178" rx="13" ry="7" fill="${CHEEK}" opacity=".75"/><ellipse cx="204" cy="178" rx="13" ry="7" fill="${CHEEK}" opacity=".75"/>`}`;
+    head=`${hairTop}${t>.05&&t<.3?ear(240-_f1(8*t)):""}${t<-.05&&t>-.3?ear(60-_f1(8*t)):""}
+   <circle cx="150" cy="140" r="90" fill="${SKIN}" stroke="${INK}" stroke-width="7"/>
+   ${hairFront}${shine}
+   ${t>.05?"":ear(60)}${t<-.05?"":ear(240)}
+   ${t?`<clipPath id="kidHC"><circle cx="150" cy="140" r="87"/></clipPath><g clip-path="url(#kidHC)"><g transform="translate(${fx} 0)">${feat}</g></g>`:feat}${drops}`;
+    void nearL; void nearR;
+  }
+  const hatS=(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):"";
+  const body=`<path d="M104 245 Q150 222 196 245 L204 312 Q150 328 96 312Z" fill="${HOOD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+   ${back?`<path d="M106 240 Q150 222 194 240 Q196 282 150 288 Q104 282 106 240Z" fill="${HOODD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`:""}
+   ${pocket&&!back?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
+   ${strings&&!back?`<g transform="rotate(${_f1(str)} 138 236)"><path d="M138 236 L136 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(${_f1(str*.8)} 162 236)"><path d="M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}`;
+  const neck=mannequin?`<path d="M134 196 V246 Q150 252 166 246 V196Z" fill="${SKIN}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
+  const headG=`<g transform="translate(0 ${_f1(hy+(mannequin?-16:0))}) rotate(${_f1(hr)} 150 230)">${ahoge(ah)?`<g transform="rotate(${_f1(ahr)} 150 50)">${ahoge(ah)}</g>`:""}${head}${hatS}</g>`;
+  const shadowRx=_f1(66*(1-.35*air)*(gn==="crouch"?1.08:1));
+  const out=`<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="rotate(${tilt} 150 220)">
+   <ellipse cx="150" cy="344" rx="${shadowRx}" ry="8" fill="#0002"/>
+   ${dust}${legsSvg}
+   <g transform="translate(0 ${_f1(by+low)}) rotate(${_f1(lean)} 150 318) translate(150 318) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-150 -318)">
+   <g transform="translate(0 ${_f1(hy*.5)})">${hairBack}</g>${armsBack}${body}${front?"":armsSvg}${neck}${headG}${front?armsSvg:""}${push?pushArm(push):""}${extra}</g></g></svg>`;
   [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
   if(silhouette) return silWrap(out,SKINS[skin]||skin);
   return out;
