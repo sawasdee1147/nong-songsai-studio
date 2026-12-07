@@ -16,7 +16,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 - ตัวละครเสริมวาดด้วย `kid()` เท่านั้น ห้ามแว่นกลม/ผมชี้ ? กับตัวอื่น
 
 ## สเปก
-- 1080×1920, 30fps, ความยาว = `timings.json.total` + ท่าปิด (เป้า 45–60 วิ ไม่เกิน 70 วิ)
+- 1080×1920, 30fps, ความยาว = `timings.json.total` + ท่าปิด (ไม่เกิน 120 วิ)
 - เสียง: `episodes/<EP>/audio/mix.wav`
 - โปรเจกต์อยู่ที่ `episodes/<EP>/video/` เรนเดอร์ออก `episodes/<EP>/video/renders/`
 

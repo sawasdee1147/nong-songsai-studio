@@ -11,7 +11,7 @@
 |---|---|
 | `topic-scout` นักล่าหัวข้อ | เสนอหัวข้อวันละ 3 เรื่อง |
 | `researcher` นักวิจัย | fact sheet + ตรวจข้อเท็จจริงในบท |
-| `scriptwriter` นักเขียนบท | บทเล่าเรื่อง `story.json` + `script.tts.txt` + `script.md` ประโยค ≤3 วิ + ฮุก 3 แบบ |
+| `scriptwriter` นักเขียนบท | บทเล่าเรื่อง `story.json` + `script.tts.txt` + `script.md` ประโยคครบความ ≤4.5 วิ + ฮุก 3 แบบ |
 | `audio-engineer` ฝ่ายเสียง | เรียกเมื่อเสียงมีปัญหา / ต้องการ SFX หรือซาวด์คลอใหม่ (ปกตินิครันเอง) |
 | `animator` ฝ่ายภาพ | เพิ่มฉาก/พร็อพ/effect ใหม่เข้า `tools/story/` เมื่อบทขอ (ปกตินิคเรนเดอร์เองด้วย make.sh) |
 | `qa-reviewer` คนตรวจ | ตรวจทุกอย่างที่ไม่ใช่ข้อเท็จจริง (ภาษา ภาพ เสียง ลิขสิทธิ์) — ไม่แก้เอง |
@@ -31,7 +31,7 @@
 5. นิคพากย์เอง        → python3 tools/audio/tts_elevenlabs.py episodes/<EP>/script.tts.txt episodes/<EP>/audio/raw
 6. นิครันเอง          → bash tools/story/make.sh episodes/<EP>   (เสียง+SFX+ซาวด์คลอ → HyperFrames → render → frames/sheet.png)
    ดู video/frames/sheet.png เอง 1 ครั้ง
-   (ประโยคใด > 3.0 วิ make.sh จะเตือน → ส่งกลับ scriptwriter ตัดประโยคนั้น แล้วพากย์ใหม่เฉพาะบรรทัด `--only N`)
+   (ประโยคใด > 4.5 วิ make.sh จะเตือน → ส่งกลับ scriptwriter ตัดประโยคนั้น แล้วพากย์ใหม่เฉพาะบรรทัด `--only N`)
 7. qa-reviewer (คลิป) → episodes/<EP>/qa-final.md  (ตรวจจาก frames/sheet.png + ffprobe/ebur128 + เฟรมเฉพาะจุด)
                         ไม่ผ่าน → แก้ story.json เอง (งานเล็ก) / scriptwriter / animator / audio-engineer
 8. marketer           → episodes/<EP>/marketing.md
@@ -63,7 +63,7 @@
 3. ห้ามโคลนเสียงบุคคลอื่น
 4. ห้ามส่งงานให้เจ้าของช่องถ้า qa-reviewer ยังไม่ผ่าน
 5. ห้ามใส่ API key หรือความลับใดๆ ลงใน repo
-6. คลิปยาวเป้าหมาย 45–60 วินาที ยืดได้ถึง 70 วินาทีเฉพาะเมื่อเนื้อหาจำเป็นต้องอธิบายมาก (เจ้าของช่องสั่ง 2026-11-21) — เน้นพูดเร็วกระชับ ไม่ยืด
+6. **คลิปยาวไม่เกิน 2 นาที** (เป้า 60–120 วิ ตามที่เรื่องต้องการ) (เจ้าของช่องสั่ง 2026-12-07: "คำกระชับไปจนไม่รู้เรื่อง ช้าหน่อยแต่เข้าใจดีกว่า") — เขียนให้คนดูเข้าใจก่อน ใช้คำเชื่อมเหตุ→ผล อธิบายให้ครบ ไม่ห้วนแบบพาดหัว แต่ไม่ยืดหรือพูดซ้ำ
 
 ## เครื่องมือ
 - `tools/audio/tts_elevenlabs.py` — พากย์ทีละประโยค (ต้องมี credential ของ api.elevenlabs.io)
