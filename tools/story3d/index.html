@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><script type="module">
+import { THREE } from "./lib.js";
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") || 1080), H = +(q.get("h") || 1920);
+const mod = await import("./" + (q.get("scene") || "demo-chase") + ".js");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
+const ctx = mod.build(scene);
+window.DURATION = mod.DURATION;
+window.renderAt = (t) => { mod.update(ctx, t, camera); renderer.render(scene, camera); return true; };
+window.renderAt(0);
+if (q.get("play")) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % mod.DURATION); requestAnimationFrame(loop); }; loop(); }
+window.READY = true;
+</script></body></html>
