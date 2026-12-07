@@ -161,14 +161,18 @@ function hatSvg(t,lamp,tilt){
 // ทำด้วย SVG filter: ขยายขอบ alpha 5px แล้วระบายสีฟ้าอมม่วงจาง วางใต้ตัว (เงาพื้นอยู่นอก filter)
 function silWrap(svg,col){
   svg=svg.split(INK).join(col).replace(/<ellipse cx="120" cy="80" rx="22" ry="10" fill="#fff" opacity=".35"\/>/,"");
-  return svg.replace(/<g transform="rotate\(([^)]*)\)">\s*<ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"\/>/,
-    (m,r)=>`<defs><filter id="kidSilRim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>`
+  return svg.replace(/<g transform="rotate\(([^)]*)\)">\s*<ellipse cx="150" cy="344" rx="([\d.]+)" ry="8" fill="#0002"\/>/,
+    (m,r,rx)=>`<defs><filter id="kidSilRim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>`
       +`<feFlood flood-color="#A9B4E8" flood-opacity=".75"/><feComposite in2="d" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="2.2" result="rb"/>`
       +`<feMerge><feMergeNode in="rb"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
-      +`<g transform="rotate(${r})"><ellipse cx="150" cy="344" rx="66" ry="8" fill="#0005"/><g filter="url(#kidSilRim)">`)
+      +`<g transform="rotate(${r})"><ellipse cx="150" cy="344" rx="${rx}" ry="8" fill="#0005"/><g filter="url(#kidSilRim)">`)
     .replace(/<\/g><\/svg>$/,"</g></g></svg>");
 }
-function kid({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
+function kid(o={}){
+  if(o.gait||o.turn||o.back||o.sweat) return kidMotion(o);
+  return kidStill(o);
+}
+function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
              skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false}={}){
   if(mannequin||silhouette){ah="none";gl="none";pocket=false;strings=false;hair="bald";}
   if(silhouette){eye="none";brow="none";mo="none";}
