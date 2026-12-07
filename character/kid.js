@@ -208,7 +208,7 @@ function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smi
    <path d="M104 245 Q150 222 196 245 L204 312 Q150 328 96 312Z" fill="${HOOD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
    ${pocket?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
    ${strings?`<path d="M138 236 L136 262 M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:""}`;
-  const out=`<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="rotate(${tilt} 150 220)">
+  const out=`<svg viewBox="20 -40 260 400"${lamp===true?' style="overflow:visible"':""}><g transform="rotate(${tilt} 150 220)">
    <ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"/>
    ${hairBack}${body}${front?"":arms(arm)+joints}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints:""}${push?pushArm(push):""}${extra}</g></svg>`;
   [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
