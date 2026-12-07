@@ -1,0 +1,22 @@
+[
+ {
+  "sfx": "tick",
+  "at": 0,
+  "gain_db": -20
+ },
+ {
+  "sfx": "knock_one",
+  "at": 2.256,
+  "gain_db": -14
+ },
+ {
+  "sfx": "whoosh",
+  "at": 11.391,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 11.421,
+  "gain_db": -18
+ }
+]

@@ -223,10 +223,10 @@ function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smi
 // ตัวโยกขึ้นลง + squash/stretch · หัว/ผมชี้/เชือกฮู้ดเด้งตามหลัง (follow-through) · ฝุ่นที่เท้าตอนวิ่ง · เงาหดตอนลอย
 const GAIT={ // P = วินาที/รอบ (build.py/scenes.js ใช้ค่านี้) S = ครึ่งก้าว lift = ยกเท้า bob = ตัวโยก duty = สัดส่วนเท้าแตะพื้น
   idle:    {P:2.6, S:0,  lift:0,  bob:0,   duty:1,   low:0,  lean:0,  arm:0,   bend:0,    sq:.014},
-  walk:    {P:.92, S:15, lift:11, bob:4.5, duty:.58, low:1,  lean:4,  arm:.55, bend:.35,  sq:.03},
-  run:     {P:.5,  S:26, lift:22, bob:9,   duty:.36, low:4,  lean:12, arm:1.0, bend:1.6,  sq:.06},
-  sneak:   {P:1.3, S:12, lift:14, bob:2.5, duty:.62, low:10, lean:9,  arm:0,   bend:0,    sq:.02},
-  backstep:{P:1.05,S:10, lift:8,  bob:3,   duty:.6,  low:2,  lean:-5, arm:.4,  bend:.3,   sq:.025},
+  walk:    {P:.9,  S:21, lift:14, bob:6.5, duty:.58, low:1,  rise:10, lean:6,  arm:1.0, bend:.5,   sq:.045},
+  run:     {P:.5,  S:28, lift:22, bob:9,   duty:.36, low:4,  rise:14, lean:15, arm:1.0, bend:1.6,  sq:.06},
+  sneak:   {P:1.3, S:12, lift:14, bob:2.5, duty:.62, low:10, rise:6,  lean:9,  arm:0,   bend:0,    sq:.02},
+  backstep:{P:1.05,S:12, lift:9,  bob:3,   duty:.6,  low:2,  rise:5,  lean:-5, arm:.4,  bend:.3,   sq:.025},
   crouch:  {P:1.7, S:0,  lift:0,  bob:0,   duty:1,   low:17, lean:4,  arm:0,   bend:0,    sq:.02},
   air:     {P:1,   S:0,  lift:0,  bob:0,   duty:1,   low:0,  lean:6,  arm:0,   bend:0,    sq:0},
 };
@@ -273,7 +273,7 @@ function kidMotion(o){
     ahr=5*Math.sin(TAU*(p-.22)); str=4*Math.sin(TAU*(p-.25));
     if(gn==="air"){sy=1.04;sx=.97;hy=-2;ahr=-14;str=-10;}
   }
-  const low=g.low;
+  const low=g.low-(g.rise||0), LL=(28+(g.rise||0))/2+2.5; // rise = ยกตัวขึ้นให้เห็นขายาวขึ้นตอนเดิน/วิ่ง
   // ---- ขา ----
   let legsSvg="";
   const legP=(d)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -296,7 +296,7 @@ function kidMotion(o){
       } else { // ยืน/หมอบ: เท้าแนบพื้น
         H=[150+sgn*(side?9:22),hipY]; F=[150+sgn*(side?11:24)+(gn==="crouch"?sgn*6:0),342]; bendX=side?dir:sgn;
       }
-      const [Fa,K]=_leg(H,F,bendX,cyc?20:17,cyc?20:17);
+      const [Fa,K]=_leg(H,F,bendX,cyc?LL:17,cyc?LL:17);
       const fl=side?dir*15:sgn*16, ft=(cyc&&Fa[1]<340)?(side?4:2):0;
       legsSvg+=legP(`M${_f1(H[0])} ${_f1(H[1])} L${_f1(K[0])} ${_f1(K[1])} L${_f1(Fa[0])} ${_f1(Fa[1])} l${fl} ${ft}`);
     }
@@ -373,3 +373,57 @@ function kidMotion(o){
   if(silhouette) return silWrap(out,SKINS[skin]||skin);
   return out;
 }
+
+// ===================== นักแสดงอื่น (actor) — เพิ่ม 2026-12-07 =====================
+// build.py เลือกฟังก์ชันวาดจาก "kind" ใน cast (ไม่ใส่ = kid) · ทุกตัวรับ {gait, phase, dir, ...} ชุดเดียวกับ kid() และใช้ viewBox เดียวกัน
+// (กล่อง w × w*400/260, เท้าแตะพื้นที่ y 342 ของ viewBox) จึงวาง/เดิน/วิ่ง/กระโดดด้วย key เดิมใน story.json ได้ทันที
+// monkey = ลิงสี่ขา (มองด้านข้าง หันตาม dir): idle = นั่งยองๆ หางแกว่ง · walk/run = ควบสี่ขา ตัวโยก+หางสะบัด · air = กระโจน ขาเหยียด
+//   options: fur (สีขน hex, ค่าเริ่ม "#A8784A"), face ("#F2C9A0"), eye "norm"|"angry"|"shock", mo "smile"|"grin" (แยกเขี้ยว)|"o", extra
+function monkey(o={}){
+  const fur=o.fur||"#A8784A", fd=shade(fur,.8), face=o.face||"#F2C9A0", I=INK, TAU=Math.PI*2;
+  const gn=GAIT[o.gait]?o.gait:"idle", g=GAIT[gn], cyc=g.S>0, d=o.dir<0?-1:1;
+  const p=(((o.phase||0)%1)+1)%1;
+  let by=0, pitch=0, tail=0, hy=0;
+  if(cyc){ by=-(gn==="run"?10:5)*(.5+.5*Math.cos(2*TAU*(p-.25))); pitch=(gn==="run"?9:4)*Math.sin(TAU*p); tail=18*Math.sin(TAU*(p-.2)); hy=3*Math.sin(2*TAU*(p-.35)); }
+  else if(gn==="air"){ by=-6; pitch=-12; tail=-20; }
+  else { by=-1.5*Math.sin(TAU*p); tail=10*Math.sin(TAU*p); hy=-2*Math.sin(TAU*(p-.15)); }
+  const sit=!cyc&&gn!=="air";
+  const leg=(H,F,bx,col,L=26)=>{const [Fa,K]=_leg(H,F,bx,L,L);
+    const dd=`M${_f1(H[0])} ${_f1(H[1])} L${_f1(K[0])} ${_f1(K[1])} L${_f1(Fa[0])} ${_f1(Fa[1])}`;
+    return `<path d="${dd}" fill="none" stroke="${I}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="${dd}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`
+      +`<ellipse cx="${_f1(Fa[0]+5)}" cy="${_f1(Fa[1])}" rx="11" ry="7" fill="${face}" stroke="${I}" stroke-width="4"/>`;};
+  const foot=(hx,ph,S,lift,duty)=>{const pl=((ph%1)+1)%1; if(pl<duty){const u=pl/duty;return [hx+S*(1-2*u),342];}
+    const u=(pl-duty)/(1-duty), e=u*u*(3-2*u); return [hx-S+2*S*e,342-lift*Math.sin(Math.PI*u)];};
+  const S=gn==="run"?30:18, lift=gn==="run"?22:12, duty=gn==="run"?.4:.6;
+  const RH=[108,292+by], FH=[192,290+by]; let far="", near="";
+  if(cyc){
+    far+=leg(RH,foot(108,p+.1,S,lift,duty),-1,fd)+leg(FH,foot(192,p+.6,S,lift,duty),1,fd);
+    near+=leg([RH[0]+6,RH[1]],foot(114,p,S,lift,duty),-1,fur)+leg([FH[0]+4,FH[1]],foot(196,p+.5,S,lift,duty),1,fur);
+  } else if(gn==="air"){
+    far+=leg(RH,[60,326+by],-1,fd)+leg(FH,[250,318+by],1,fd); near+=leg([RH[0]+6,RH[1]],[70,332+by],-1,fur)+leg([FH[0]+4,FH[1]],[258,326+by],1,fur);
+  } else { // นั่ง: ขาหลังพับ มือหน้าแตะพื้น
+    far+=leg([110,312],[132,342],1,fd,20)+leg([186,282+by],[184,342],1,fd,32);
+    near+=leg([118,314],[146,342],1,fur,20)+leg([196,282+by],[198,342],1,fur,32);
+  }
+  const bodyY=sit?290:286;
+  const body=sit?`<ellipse cx="135" cy="${_f1(290+by)}" rx="56" ry="50" fill="${fur}" stroke="${I}" stroke-width="7"/><ellipse cx="150" cy="${_f1(300+by)}" rx="28" ry="32" fill="${face}" opacity=".9"/>`
+    :`<ellipse cx="150" cy="${_f1(bodyY+by)}" rx="72" ry="40" fill="${fur}" stroke="${I}" stroke-width="7"/><ellipse cx="160" cy="${_f1(bodyY+by+14)}" rx="40" ry="18" fill="${face}" opacity=".8"/>`;
+  const tx=sit?84:80, ty=(sit?310:280)+by;
+  const tl=`<path d="M${tx} ${_f1(ty)} Q${_f1(tx-50)} ${_f1(ty-10-tail)} ${_f1(tx-40+tail*.6)} ${_f1(ty-70)} Q${_f1(tx-30+tail)} ${_f1(ty-100)} ${_f1(tx-8+tail*.8)} ${_f1(ty-86)}" fill="none" stroke="${I}" stroke-width="16" stroke-linecap="round"/>`
+    +`<path d="M${tx} ${_f1(ty)} Q${_f1(tx-50)} ${_f1(ty-10-tail)} ${_f1(tx-40+tail*.6)} ${_f1(ty-70)} Q${_f1(tx-30+tail)} ${_f1(ty-100)} ${_f1(tx-8+tail*.8)} ${_f1(ty-86)}" fill="none" stroke="${fur}" stroke-width="7" stroke-linecap="round"/>`;
+  const hx=sit?170:228, hY=(sit?212:240)+by+hy, eye=o.eye||"norm", mo=o.mo||"smile";
+  const ey=(x)=>eye==="shock"?`<circle cx="${x}" cy="${_f1(hY-6)}" r="9" fill="#fff" stroke="${I}" stroke-width="4"/><circle cx="${x}" cy="${_f1(hY-6)}" r="3.5" fill="${I}"/>`
+    :`<ellipse cx="${x}" cy="${_f1(hY-6)}" rx="6" ry="8" fill="${I}"/><circle cx="${x+2}" cy="${_f1(hY-9)}" r="2.2" fill="#fff"/>`;
+  const brow=eye==="angry"?`<path d="M${hx-22} ${_f1(hY-24)} L${hx-4} ${_f1(hY-16)} M${hx+26} ${_f1(hY-24)} L${hx+8} ${_f1(hY-16)}" stroke="${I}" stroke-width="6" stroke-linecap="round"/>`:"";
+  const mouth=mo==="grin"?`<path d="M${hx-8} ${_f1(hY+18)} Q${hx+8} ${_f1(hY+34)} ${hx+24} ${_f1(hY+16)}Z" fill="${I}"/><path d="M${hx-2} ${_f1(hY+19)} l4 8 l4 -7 M${hx+12} ${_f1(hY+21)} l4 7 l3 -8" fill="#fff" stroke="#fff" stroke-width="2"/>`
+    :mo==="o"?`<ellipse cx="${hx+10}" cy="${_f1(hY+22)}" rx="7" ry="8" fill="${I}"/>`:`<path d="M${hx} ${_f1(hY+20)} Q${hx+10} ${_f1(hY+27)} ${hx+20} ${_f1(hY+19)}" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
+  const head=`<circle cx="${hx-30}" cy="${_f1(hY-14)}" r="15" fill="${face}" stroke="${I}" stroke-width="5"/>
+    <circle cx="${hx}" cy="${_f1(hY)}" r="44" fill="${fur}" stroke="${I}" stroke-width="7"/>
+    <path d="M${hx-20} ${_f1(hY-12)} Q${hx+4} ${_f1(hY-34)} ${hx+28} ${_f1(hY-14)} Q${hx+44} ${_f1(hY+8)} ${hx+30} ${_f1(hY+30)} Q${hx+6} ${_f1(hY+40)} ${hx-14} ${_f1(hY+26)} Q${hx-32} ${_f1(hY+6)} ${hx-20} ${_f1(hY-12)}Z" fill="${face}" stroke="${I}" stroke-width="5"/>
+    ${ey(hx-6)}${ey(hx+18)}${brow}<ellipse cx="${hx+8}" cy="${_f1(hY+8)}" rx="7" ry="4" fill="${shade(face,.7)}"/>${mouth}
+    <path d="M${hx-34} ${_f1(hY-38)} q10 -14 22 -4 q8 -14 20 -2" fill="none" stroke="${fd}" stroke-width="6" stroke-linecap="round"/>`;
+  const rx=_f1(70*(1-(cyc&&gn==="run"?Math.max(0,-by/10-.5):0)*.5));
+  const inner=`<ellipse cx="150" cy="344" rx="${rx}" ry="8" fill="#0002"/>${far}${tl}<g transform="rotate(${_f1(-pitch)} 150 ${bodyY})">${body}${head}</g>${near}${o.extra||""}`;
+  return `<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="translate(${d<0?300:0} 0) scale(${d} 1)">${inner}</g></svg>`;
+}
+const ACTORS={kid, monkey};

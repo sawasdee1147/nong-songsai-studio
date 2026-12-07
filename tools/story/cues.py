@@ -8,7 +8,7 @@
 - ตัวละครดิ้น (struggle) -> heartbeat ทุก 0.95 วิ
 - ฉาก bg=elevator_hatch_up_knock -> knock (ก๊อก×3 บนฝาเหล็ก, ดังกว่า ambient เป็นจุดสำคัญ) ตอน +0.1 วิ ที่ -1 dB (ใกล้ระดับเสียงพูด; คาดว่าอยู่ในบรรทัด "silent" ไม่ทับคำพูด) — ข้ามถ้าบรรทัดนั้นระบุ knock/knock_one เองใน "sfx"
 - ไฟกะพริบ (flicker ในฉาก/บรรทัด) -> flicker_buzz ทุกครั้งที่ไฟดับ (จังหวะเดียวกับภาพ จาก tools/story/flicker.py)
-- ตัวละครค่อยๆ โผล่ (enter: fade) -> riser · ท่าปิด -> glint ตอนเลนส์แวบ (+1.3 วิ) · การ์ดตอนหน้า -> ding
+- ตัวละครค่อยๆ โผล่ (enter: fade) -> riser · act react trip -> thud · scene trans whip -> whoosh ดังขึ้น · ท่าปิด -> glint ตอนเลนส์แวบ (+1.3 วิ) · การ์ดตอนหน้า -> ding
 """
 import json, sys
 import flicker as FL
@@ -31,6 +31,9 @@ for i, ln in enumerate(S["lines"]):
         while k < end: add("heartbeat", k, -16); k += .95
     if ln.get("jumpscare"): add("sting", t - .03, -12); add("thud", t, -14)
     if ln.get("card"): add("pop", t + .25, -20)
+    for A in (ln.get("act") or {}).values():  # อนิเมชัน: สะดุดล้ม -> thud ตอนกระแทกพื้น
+        if A.get("react") == "trip": add("thud", t + A.get("delay", 0) + .36, -16)
+    if sc and sc.get("trans") in ("whip", "whip_left", "whip_right"): add("whoosh", t - .12, -18)
     if ln.get("outro"): add("glint", t + 1.3, -18)
     for x in ln.get("sfx", []):
         name, off, g = (x, 0, -20) if isinstance(x, str) else (list(x) + [-20])[:3]

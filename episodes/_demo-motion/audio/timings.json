@@ -1,0 +1,75 @@
+{
+  "sample_rate": 44100,
+  "tempo": 1.2,
+  "total": 13.741,
+  "gap_range": [
+    0.2,
+    0.22
+  ],
+  "max_line": 3.0,
+  "lines": [
+    {
+      "index": 1,
+      "text": "เดินกลับบ้านคนเดียว…",
+      "start": 0.0,
+      "end": 2.0,
+      "duration": 2.0,
+      "silent": true
+    },
+    {
+      "index": 2,
+      "text": "ตึก… เสียงอะไร?",
+      "start": 2.206,
+      "end": 3.706,
+      "duration": 1.5,
+      "silent": true,
+      "gap_before": 0.206
+    },
+    {
+      "index": 3,
+      "text": "มีใครเดินตามมา!",
+      "start": 3.909,
+      "end": 5.609,
+      "duration": 1.7,
+      "silent": true,
+      "gap_before": 0.203
+    },
+    {
+      "index": 4,
+      "text": "เดินเร็วขึ้น…",
+      "start": 5.822,
+      "end": 7.322,
+      "duration": 1.5,
+      "silent": true,
+      "gap_before": 0.213
+    },
+    {
+      "index": 5,
+      "text": "วิ่ง!!",
+      "start": 7.523,
+      "end": 9.523,
+      "duration": 2.0,
+      "silent": true,
+      "gap_before": 0.201
+    },
+    {
+      "index": 6,
+      "text": "มันยังตามมา!",
+      "start": 9.734,
+      "end": 11.334,
+      "duration": 1.6,
+      "silent": true,
+      "gap_before": 0.211
+    },
+    {
+      "index": 7,
+      "text": "หลบก่อน… เฮ้อ…",
+      "start": 11.541,
+      "end": 13.741,
+      "duration": 2.2,
+      "silent": true,
+      "gap_before": 0.207
+    }
+  ],
+  "too_long": []
+}

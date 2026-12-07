@@ -56,6 +56,34 @@ story.json (ย่อ):
   ทั้งสองแบบไม่กะพริบตาและไม่หายใจ (ยืนนิ่ง)
 ฉากใหม่ EP006: "elevator_pit" (หลุมใต้ลิฟต์มองขึ้น — คู่กับช่างใส่ helmet+lamp ที่ {x:230,y:520,w:620}),
   "lobby_police" (ล็อบบี้กลางคืน ประตูลิฟต์เปิด ไฟตำรวจสาด — ตัวละคร {x:300,y:900,w:460})
+อนิเมชัน (เพิ่ม 2026-12-07) — ใส่ key ใหม่เมื่อไรค่อยทำงาน ไม่ใส่ = ภาพเหมือนเดิมทุกพิกเซล
+  "motion": true  (ระดับ story) -> ตัวละครทุกตัวมีชีวิตตลอด: หายใจ/โยกหัว/ผมชี้แกว่ง/กะพริบตา (ตอนใหม่ควรใส่เสมอ)
+  ตัวละคร (ใน scene.chars) และ "act" ระดับบรรทัดใช้ key ชุดเดียวกัน:
+   "gait": "idle"|"walk"|"run"|"sneak"(เดินย่อง)|"backstep"(ถอยหลัง)|"crouch"(หมอบ/หลบ)|"air"(ลอยกลางอากาศ)
+   "face": "right"|"left"|"front"|"back"(หันหลัง)   "speed": 1.6 (รอบท่าเร็วขึ้น)   "pant": true (หอบ+เหงื่อ)
+   "look": "back"(หันมองข้างหลัง)|"front"|"left"|"right"|"around"(หันซ้ายขวาไปมา)|ตัวเลข -1..1
+   "to": {"x":..,"y":..,"w":..} เดินไปจุด (w เปลี่ยน = เดินเข้า/ออกห่างกล้อง) · "by": {"x":+600} เลื่อนสัมพัทธ์ (ใช้กับฝูง)
+   "exit": "left"|"right" ออกนอกเฟรม · "dur"/"delay"/"ease" ของการเคลื่อนที่ (ค่าเริ่ม: ถึงต้นบรรทัดถัดไป, ease sine.inOut)
+   "hop": 220 กระโดดโค้งสูง 220px ระหว่าง to (ขึ้นหลังคา/ข้ามของ) · "stop": false = เดินถึงแล้วไม่หยุดยืน
+     (to โดยไม่ระบุ gait = เดินเอง หันตามทิศเอง ถึงแล้วยืนหายใจ; ฉากที่มี track = ไม่หยุด)
+   "react": "jump"(สะดุ้งกระโดด) | "trip"(สะดุดล้ม ค้างจน act ถัดไปจึงลุก) | "look" | "pant"
+  ตัวละคร: "enter": "left"|"right" = เดินเข้าจากนอกเฟรมมาที่ x,y · "id": "M2" = ชื่อเฉพาะให้ act อ้าง (ไม่ใส่ = อ้างด้วย who ทุกตัวที่ who ตรง)
+  ตัวอย่าง: "chars":[{"who":"N","x":230,"y":842,"w":380,"gait":"walk","face":"right"}]
+            บรรทัดถัดไป: "act": {"N": {"gait":"run","look":"back"}, "S": {"gait":"run","to":{"x":20}}}
+  "kind" ใน cast = ตัววาดอื่นจาก ACTORS ใน kid.js: "monkey" (ลิงสี่ขา ควบ/นั่ง/กระโจน รับ gait/face/to/hop เหมือนกัน)
+     เช่น "cast": {"M": {"kind":"monkey","eye":"angry","mo":"grin"}} — ลิงอยู่ครึ่งล่างของกล่อง (w 300 ≈ ตัวยาว 260px)
+  ฉากเลื่อน (กล้องตามตัวละคร): "track": 300 ใน scene (px/วิ ของพื้น; ลบ = ไปทางซ้าย) หรือที่บรรทัด (เปลี่ยนความเร็วกลางฉาก เร่ง/ผ่อน 0.5 วิ)
+     ใช้ได้กับฉากที่มีใน PAR (scenes.js): "soi_side" (ซอยกลางคืนด้านข้าง 4 ชั้น parallax) — ตัวละครเดิน/วิ่งอยู่กับที่ ฉากไหลผ่าน
+     แนะนำ: เดิน 150–300, วิ่ง 600–750 · ≥ 350 = มีเส้นความเร็ว + กล้องโยกตามจังหวะวิ่งอัตโนมัติ
+     เว้นที่ด้านหน้าทิศวิ่ง (lead room): วิ่งไปขวา -> วางตัวเอก x≈200–260 (w 380) ตัวไล่ x -150..20
+     เท้าบนพื้นฉากด้านข้าง y 1400: top = 1400 − 1.47·w (w 380 -> y 842, w 430 -> y 768)
+  กล้อง: "cam": {"z":1.3,"x":470,"y":1130,"dur":.5,"ease":"power2.out","delay":0,"from":{"z":1,"x":540,"y":960}}
+     ใน scene (เริ่มฉาก) หรือที่บรรทัด (ต่อจากค่าล่าสุด) -> ซูม/แพนให้จุด (x,y) อยู่กลางจอ (ช็อตกว้าง->ใกล้) แทน "push"
+  เปลี่ยนช็อต: "trans": "whip" (แพนเร็ว+เบลอ ไปซ้าย) | "whip_right" | "punch" (ซูมกระแทกเข้า) | "fade" (ซ้อนจาง 0.35 วิ) ใน scene
+  พร็อพ: "props": [{"p":"bin","x":230,"y":1010,"w":290,"front":true}] (PROPS ใน scenes.js: bin, crates, pole)
+     front = ทับตัวละคร (หลบหลังของ) · "scroll": true = เลื่อนไปกับพื้นในฉาก track · "flip": true
+  shake: ใช้เฉพาะจุดกระแทกจริง (ไฟดับ ตุ้งแช่) — ความตกใจอื่นใช้ react jump / look / gait แทน
+  ข้อจำกัด: ตัวละครที่ peek/lying/behind_glass ยังเป็นแบบเดิม (ไม่เคลื่อนไหว) · ทุกท่าเป็นเฟรมที่วาดล่วงหน้า 16 จังหวะ/รอบ
 """
 import json, os, re, shutil, sys, html
 import flicker as FL
@@ -480,7 +508,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1B1E2E}
 .w{white-space:nowrap}
 """
 
-MCSS = """.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.wk>.k{visibility:hidden}.wk>.k svg{overflow:visible}
+MCSS = """.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.wk>.k{display:none}.wk>.k svg{overflow:visible}
 .pl{position:absolute;inset:0}.prop{position:absolute}.prop svg{width:100%;height:auto;overflow:visible}.spd{opacity:0}"""
 MJS = """
 // ---- motion runtime (build.py) ----
@@ -509,7 +537,7 @@ function motion(sel,segs){
   if(!box.hasAttribute("data-f"))box.setAttribute("data-f",0);
   _mN=Math.max(_mN,fr.size);
 }
-function motionCss(){let c="";for(let i=0;i<_mN;i++)c+=`.wk[data-f="${i}"]>.k:nth-child(${i+1}){visibility:visible}`;const st=document.createElement("style");st.textContent=c;document.head.appendChild(st);}
+function motionCss(){let c="";for(let i=0;i<_mN;i++)c+=`.wk[data-f="${i}"]>.k:nth-child(${i+1}){display:block}`;const st=document.createElement("style");st.textContent=c;document.head.appendChild(st);}
 function parBuild(e,front){
   const P=PAR[e.dataset.parbg||e.dataset.parf], [d0,d1]=e.dataset.par.split(",").map(Number);
   const lay=(L,cls)=>{const a=Math.min(L.f*d0,L.f*d1), b=Math.max(L.f*d0,L.f*d1)+1080;
