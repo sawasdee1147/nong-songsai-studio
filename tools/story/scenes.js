@@ -667,3 +667,139 @@ const PROPS = {
     <rect x="38" y="1180" width="44" height="70" rx="4" fill="#FFD84D" opacity=".7" stroke="${SC_INK}" stroke-width="4"/>` },
 };
 Object.assign(BG, { soi_side: () => parStatic("soi_side") }); // ซอยกลางคืนด้านข้าง (ภาพนิ่ง; ใส่ "track" ในฉากเพื่อให้เลื่อน)
+
+// ======================================================================
+// ตลาดลพบุรีตอนบ่าย มองด้านข้าง (market_side) — เพิ่ม 2026-12-07 (EP008)
+// พื้นเท้าตัวละคร y 1400 (เหมือน soi_side) · หลังคาผ้าใบแผงตลอดแนว (ชั้นพื้น f 1) ขอบบนเรียบที่ y 900 = ROOF ให้ลิงนั่ง/วิ่งบนหลังคาได้
+//   ลิงบนหลังคา: top = 900 − 1.469·w (w 200 -> y 606, w 240 -> y 547) · บนพื้น: top = 1400 − 1.469·w (w 260 -> y 1018)
+// ชั้น: ฟ้าบ่ายอุ่น+ดวงอาทิตย์ (นิ่ง) · พระปรางค์สามยอด+ทิวไม้ไกล แบบเรียบไม่มีเส้นขอบ f .1 · ตึกแถวหลังตลาด f .45
+//       · แผงผ้าใบ+โต๊ะผลไม้/ขนม+ทางเดิน f 1 · ตะกร้า/ชายผ้าใบฉากหน้า (ทับตัวละคร) f 1.5
+// ======================================================================
+const _MK = { G: 1400, ROOF: 900 };
+function _mkSky() {
+  return _sv(`<rect width="1080" height="1920" fill="#FFE3B3"/><rect y="0" width="1080" height="330" fill="#FFD9A0" opacity=".55"/>
+    <circle cx="840" cy="230" r="170" fill="#FFF4D6" opacity=".35"/><circle cx="840" cy="230" r="110" fill="#FFF4D6" opacity=".45"/>
+    <circle cx="840" cy="230" r="70" fill="#FFF1C2" stroke="${SC_INK}" stroke-width="6"/>
+    <g fill="#FFF6E6" opacity=".9"><path d="M80 300 q30 -46 80 -26 q36 -40 86 -4 q46 -8 54 30Z"/><path d="M520 180 q24 -36 64 -20 q30 -30 70 0 q36 -4 40 24Z"/></g>`);
+}
+function _mkPrang(x, base, h, s = 1) { // ปรางค์ 1 องค์ แบบเรียบ (ฐานสี่เหลี่ยม -> เรือนธาตุ -> ยอดฝักข้าวโพดเป็นชั้นๆ -> ยอดนภศูล)
+  const w = 120 * s, top = base - h, c = "#C79A86", d = "#B5877A", hl = "#D8B3A0";
+  let o = `<rect x="${x - w / 2 - 14 * s}" y="${base - 70 * s}" width="${w + 28 * s}" height="${70 * s}" fill="${d}"/>
+    <rect x="${x - w / 2}" y="${base - 210 * s}" width="${w}" height="${144 * s}" fill="${c}"/>
+    <rect x="${x - 22 * s}" y="${base - 175 * s}" width="${44 * s}" height="${105 * s}" rx="${20 * s}" fill="#8E6A62"/>`;
+  const sh = base - 210 * s, sp = sh - top - 30 * s; // ความสูงยอด
+  o += `<path d="M${x - w / 2 - 4 * s} ${sh} C${x - w / 2 + 2 * s} ${sh - sp * .55} ${x - 24 * s} ${sh - sp * .95} ${x} ${top + 30 * s} C${x + 24 * s} ${sh - sp * .95} ${x + w / 2 - 2 * s} ${sh - sp * .55} ${x + w / 2 + 4 * s} ${sh}Z" fill="${c}"/>`;
+  for (let k = 1; k < 6; k++) { const y = sh - sp * k / 6.3, hw = (w / 2 + 2 * s) * Math.pow(1 - k / 6.6, .7);
+    o += `<path d="M${(x - hw).toFixed(1)} ${y.toFixed(1)} Q${x} ${(y - 9 * s).toFixed(1)} ${(x + hw).toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${d}" stroke-width="${5 * s}"/>`; }
+  o += `<path d="M${x - w / 2 + 10 * s} ${sh - 10 * s} C${x - w / 2 + 14 * s} ${sh - sp * .5} ${x - 18 * s} ${sh - sp * .85} ${x - 6 * s} ${top + 40 * s}" fill="none" stroke="${hl}" stroke-width="${7 * s}" stroke-linecap="round" opacity=".7"/>
+    <rect x="${x - 3 * s}" y="${top}" width="${6 * s}" height="${34 * s}" fill="${d}"/>`;
+  return o;
+}
+function _mkFar() { // ทิวไม้ไกล + พระปรางค์สามยอด (ไกล แบบเรียบ ไม่มีเส้นขอบ) — ช่วงกว้าง 2600 (ปรางค์โผล่ครั้งเดียวต่อช่วง)
+  let o = `<path d="M0 640 Q60 560 140 600 Q200 540 280 590 Q360 530 440 585 Q520 545 600 600 L600 900 H0Z" fill="#C9C79A" opacity=".8"/>
+    <path d="M1300 630 Q1380 550 1460 600 Q1540 540 1640 590 Q1720 560 1800 610 Q1900 550 2000 600 Q2100 560 2200 610 Q2300 560 2400 600 Q2500 570 2600 620 L2600 900 H1300Z" fill="#C9C79A" opacity=".8"/>`;
+  o += `<g opacity=".92"><rect x="700" y="560" width="520" height="340" fill="#B5877A"/>${_mkPrang(800, 610, 320, .8)}${_mkPrang(1120, 610, 320, .8)}${_mkPrang(960, 600, 400, .95)}</g>`;
+  return o;
+}
+function _mkShop(x, k) { // ตึกแถวหลังตลาด 1 คูหา กว้าง 480 สีอุ่น — ป้ายไม่มียี่ห้อ
+  const I = SC_INK, top = 560 + (k % 2) * 36, cols = ["#F3D9B1", "#E9C3A0", "#F6E3C4"], wall = cols[k % 3];
+  const sign = ["ของฝาก", "ร้านยา", "ข้าวแกง"][k % 3];
+  let o = `<rect x="${x}" y="${top}" width="480" height="${1300 - top}" fill="${wall}" stroke="${I}" stroke-width="8"/>
+    <rect x="${x - 6}" y="${top - 24}" width="492" height="32" fill="${shade(wall, .85)}" stroke="${I}" stroke-width="7"/>`;
+  for (const wx of [x + 50, x + 270]) o += `<rect x="${wx}" y="${top + 60}" width="160" height="140" fill="#8FB6C9" stroke="${I}" stroke-width="6"/>
+      <path d="M${wx + 80} ${top + 60} V${top + 200}" stroke="${I}" stroke-width="5"/><rect x="${wx - 10}" y="${top + 196}" width="180" height="14" fill="${shade(wall, .8)}" stroke="${I}" stroke-width="4"/>
+      <path d="M${wx + 10} ${top + 74} L${wx + 30} ${top + 74}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
+  o += `<rect x="${x + 110}" y="${top + 236}" width="260" height="62" rx="12" fill="${k % 3 === 1 ? "#7FD6C2" : "#FFF8EC"}" stroke="${I}" stroke-width="6"/>
+    <text x="${x + 240}" y="${top + 281}" text-anchor="middle" font-family="NST" font-weight="900" font-size="40" fill="${k % 3 === 1 ? "#2B5A52" : "#B04A3A"}">${sign}</text>`;
+  o += `<rect x="${x + 462}" y="${top + 10}" width="14" height="${1300 - top - 10}" fill="${shade(wall, .75)}" stroke="${I}" stroke-width="4"/>`;
+  return o;
+}
+function _mkWires() { return `<path d="M0 470 Q720 560 1440 470 M0 500 Q720 600 1440 500" fill="none" stroke="${SC_INK}" stroke-width="5"/>`; }
+const _MKFRUIT = { // ผลไม้/ขนมบนโต๊ะ (x กลาง, y บนโต๊ะ)
+  mango: (x, y) => [[-26, 0], [0, -6], [26, 0], [-13, -22], [13, -22]].map(([a, b]) => `<ellipse cx="${x + a}" cy="${y + b - 12}" rx="15" ry="12" fill="#FFC93C" stroke="${SC_INK}" stroke-width="4"/>`).join(""),
+  rambutan: (x, y) => [[-24, 0], [0, -4], [24, 0], [-12, -20], [12, -20]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b - 12}" r="13" fill="#E0474C" stroke="${SC_INK}" stroke-width="4" stroke-dasharray="3 3"/><circle cx="${x + a}" cy="${y + b - 12}" r="8" fill="#F06A5A"/>`).join(""),
+  banana: (x, y) => `<path d="M${x - 40} ${y - 30} Q${x - 30} ${y + 2} ${x + 30} ${y - 6} Q${x + 42} ${y - 12} ${x + 40} ${y - 20} Q${x} ${y - 14} ${x - 30} ${y - 40}Z" fill="#FFE066" stroke="${SC_INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x - 34} ${y - 30} Q${x - 4} ${y - 10} ${x + 34} ${y - 14}" fill="none" stroke="${SC_INK}" stroke-width="3"/>`,
+  melon: (x, y) => `<path d="M${x - 40} ${y - 4} A40 40 0 0 1 ${x + 40} ${y - 4}Z" fill="#E8505B" stroke="${SC_INK}" stroke-width="4"/><path d="M${x - 40} ${y - 4} H${x + 40}" stroke="#5FA35F" stroke-width="8"/><circle cx="${x - 12}" cy="${y - 20}" r="3" fill="${SC_INK}"/><circle cx="${x + 10}" cy="${y - 26}" r="3" fill="${SC_INK}"/>`,
+  snacks: (x, y) => [[-28, 4, -8], [0, 0, 4], [28, 4, 10]].map(([a, b, r]) => (typeof snackBag === "function" ? snackBag(x + a, y + b - 64, .95, r) : "")).join(""),
+};
+const _basket = (x, y, w = 110) => `<path d="M${x - w / 2} ${y - 28} H${x + w / 2} L${x + w / 2 - 12} ${y + 10} H${x - w / 2 + 12}Z" fill="#C8955A" stroke="${SC_INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${x - w / 2 + 8} ${y - 14} H${x + w / 2 - 8} M${x - w / 2 + 14} ${y} H${x + w / 2 - 14}" stroke="#9E6E3E" stroke-width="4"/>`;
+function _mkTarp(x0, x1, top, lip, cols) { // หลังคาผ้าใบ: ขอบบนเรียบ (เดินได้) + ชายผ้าหยักห้อยด้านหน้า + ลายทาง
+  const I = SC_INK; let st = "";
+  for (let x = x0, k = 0; x < x1; x += 70, k++) if (k % 2) st += `<rect x="${x}" y="${top}" width="${Math.min(70, x1 - x)}" height="${lip - top}" fill="${cols[1]}"/>`;
+  let sc = `M${x0} ${lip}`; for (let x = x0; x < x1; x += 70) sc += ` Q${x + 35} ${lip + 34} ${Math.min(x + 70, x1)} ${lip}`;
+  return `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${lip - top}" fill="${cols[0]}"/>${st}
+    <path d="${sc} L${x1} ${lip} H${x0}Z" fill="${cols[0]}" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="${x0}" y="${top}" width="${x1 - x0}" height="${lip - top}" fill="none" stroke="${I}" stroke-width="7"/>
+    <path d="M${x0 + 10} ${top + 10} H${x1 - 10}" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>`;
+}
+function _mkGround() { // แผงผ้าใบต่อเนื่อง 2 แผง/ช่วง (ช่วงกว้าง 1400) + โต๊ะผลไม้/ขนม + พื้นตลาด
+  const I = SC_INK, G = _MK.G, R = _MK.ROOF, W = 1400;
+  let o = "";
+  const stalls = [[0, ["#4F86B8", "#6FA0CC"], ["mango", "rambutan", "banana", "melon"], "ผลไม้"], [700, ["#F08A4B", "#FFF1D6"], ["snacks", "snacks", "mango", "snacks"], "ขนม"]];
+  for (const [x0, cols, goods, label] of stalls) {
+    o += `<rect x="${x0}" y="${R + 40}" width="700" height="${G - R - 40}" fill="#6E5848"/>
+      <rect x="${x0 + 30}" y="${R + 70}" width="640" height="200" fill="#5E4A3E"/>`;
+    for (let k = 0; k < 3; k++) o += `<path d="M${x0 + 130 + k * 220} ${R + 60} V${R + 120}" stroke="${I}" stroke-width="3"/><circle cx="${x0 + 130 + k * 220}" cy="${R + 130}" r="14" fill="#FFF1C2" stroke="${I}" stroke-width="4"/><circle cx="${x0 + 130 + k * 220}" cy="${R + 130}" r="34" fill="#FFF1C2" opacity=".18"/>`;
+    // โต๊ะ: หน้าโต๊ะ y 1190–1210, ผ้าคลุมหน้าโต๊ะลงถึงพื้น
+    o += `<rect x="${x0 + 50}" y="1190" width="600" height="24" rx="6" fill="#B9874F" stroke="${I}" stroke-width="6"/>
+      <rect x="${x0 + 62}" y="1214" width="576" height="${G - 1214}" fill="${cols[0]}" opacity=".55" stroke="${I}" stroke-width="5"/>`;
+    goods.forEach((g, k) => { const cx = x0 + 125 + k * 150; o += (g === "snacks" ? "" : _basket(cx, 1186)) + _MKFRUIT[g](cx, 1180 - (g === "snacks" ? -6 : 18)); });
+    o += `<rect x="${x0 + 270}" y="1226" width="160" height="56" rx="8" fill="#FFF8EC" stroke="${I}" stroke-width="5" transform="rotate(-3 ${x0 + 350} 1254)"/>
+      <text x="${x0 + 350}" y="1266" text-anchor="middle" font-family="NST" font-weight="900" font-size="36" fill="#B04A3A" transform="rotate(-3 ${x0 + 350} 1254)">${label}</text>`;
+    o += `<rect x="${x0 + 26}" y="${R + 40}" width="16" height="${G - R - 30}" fill="#8A8F9E" stroke="${I}" stroke-width="5"/><rect x="${x0 + 658}" y="${R + 40}" width="16" height="${G - R - 30}" fill="#8A8F9E" stroke="${I}" stroke-width="5"/>`;
+    o += _mkTarp(x0 - 4, x0 + 704, R, R + 56, cols);
+  }
+  // พื้นตลาด (ปูนอุ่น) + ร่องน้ำ + ทางเดินด้านล่าง
+  o += `<rect x="0" y="${G - 4}" width="${W}" height="110" fill="#CDB89A"/>`;
+  let j = ""; for (let x = 0; x < W; x += 140) j += `M${x} ${G} L${x - 18} ${G + 106} `;
+  o += `<path d="${j}M0 ${G + 52} H${W}" stroke="#B49E80" stroke-width="5"/>
+    <path d="M0 ${G + 106} H${W}" stroke="${I}" stroke-width="7"/><rect x="0" y="${G + 110}" width="${W}" height="${1920 - G - 110}" fill="#9C8670"/>
+    <path d="M0 ${G + 106} H${W}" stroke="${I}" stroke-width="7"/>
+    <path d="M200 1640 q40 -6 90 2 M900 1780 q50 -8 110 0 M560 1860 q30 -5 70 1" stroke="#8A735E" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M520 ${G + 4} q-8 -30 0 -44 M534 ${G + 4} q4 -36 18 -48" fill="none" stroke="#5E7A4A" stroke-width="7" stroke-linecap="round"/>`;
+  return o;
+}
+function _mkFront() { // ฉากหน้า (ทับตัวละคร) ช่วงกว้าง 2400: ตะกร้าซ้อน + กระสอบที่ขอบล่าง, ชายผ้าใบห้อยขอบบน — ไม่บังกลางจอนาน
+  const I = SC_INK;
+  return `<g stroke="${I}" stroke-width="7" stroke-linejoin="round">
+    <path d="M-40 1940 L-24 1760 H170 L186 1940Z" fill="#B07A44"/><path d="M-20 1810 H174 M-24 1870 H178" stroke="#8A5A30" stroke-width="6"/>
+    <path d="M-10 1760 L6 1660 H136 L152 1760Z" fill="#C8955A"/>
+    <path d="M1500 1940 Q1480 1720 1600 1700 Q1720 1690 1720 1940Z" fill="#D9C7A0"/><path d="M1560 1720 q40 -30 90 -6" fill="none"/>
+    <path d="M900 -10 H1300 V70 Q1250 110 1200 70 Q1150 110 1100 70 Q1050 110 1000 70 Q950 110 900 70Z" fill="#E8505B"/>
+    <path d="M1000 -10 V80 M1100 -10 V80 M1200 -10 V80" stroke="#FFF1D6" stroke-width="18"/></g>`;
+}
+PAR.market_side = {
+  sky: _mkSky,
+  layers: [
+    { f: .1, w: 2600, tile: _mkFar },
+    { f: .45, w: 1440, tile: () => _mkShop(0, 0) + _mkShop(480, 1) + _mkShop(960, 2) + _mkWires() },
+    { f: 1, w: 1400, tile: _mkGround },
+    { f: 1.5, w: 2400, tile: _mkFront, front: true },
+  ],
+  over: () => _sv(`<path fill-rule="evenodd" d="M0 0 H1080 V1920 H0Z M540 260 A780 1080 0 1 0 540.1 260Z" fill="#5A3A1A" opacity=".07"/>`),
+};
+Object.assign(BG, { market_side: () => parStatic("market_side") }); // ตลาดบ่ายด้านข้าง (ภาพนิ่ง; ใส่ "track" ในฉากเพื่อให้เลื่อน)
+
+// ---------- พร็อพตลาด (EP008) ----------
+// fruit_stall: แผงผลไม้ตั้งเดี่ยว หลังคาผ้าใบส้มขาว (ขอบบนเรียบ = ลิงขึ้นได้: y_หลังคา = y + 0.04·w) โต๊ะ+ผ้าคลุม (front:true = ลอด/หลบหลังโต๊ะ)
+// umbrella: ร่มตลาดใหญ่ลายแดงขาว เอียงเข้าหากล้องเหมือนโล่ + ตะกร้าที่ฐาน (front:true = มุดหลบหลังร่ม)
+// snack_bag: ถุงขนมใสมีประกาย (ตัวเดียวกับ hold:"bag")
+Object.assign(PROPS, {
+  fruit_stall: { w: 560, h: 620, svg: () => { const I = SC_INK; let o = "";
+    o += `<rect x="36" y="60" width="16" height="560" fill="#8A8F9E" stroke="${I}" stroke-width="5"/><rect x="508" y="60" width="16" height="560" fill="#8A8F9E" stroke="${I}" stroke-width="5"/>`;
+    o += _mkTarp(10, 550, 22, 84, ["#F08A4B", "#FFF1D6"]);
+    o += `<rect x="20" y="380" width="520" height="26" rx="6" fill="#B9874F" stroke="${I}" stroke-width="6"/>
+      <rect x="32" y="406" width="496" height="214" fill="#7FD6C2" stroke="${I}" stroke-width="6"/>
+      <path d="M32 440 H528" stroke="#5FB3A0" stroke-width="8"/><path d="M60 470 Q90 520 70 600 M480 470 Q450 520 470 600" fill="none" stroke="#5FB3A0" stroke-width="6" opacity=".7"/>`;
+    ["mango", "rambutan", "banana", "melon"].forEach((g, k) => { const cx = 92 + k * 125; o += _basket(cx, 376) + _MKFRUIT[g](cx, 358); });
+    o += `<rect x="200" y="488" width="160" height="58" rx="8" fill="#FFF8EC" stroke="${I}" stroke-width="5"/><text x="280" y="530" text-anchor="middle" font-family="NST" font-weight="900" font-size="38" fill="#B04A3A">ผลไม้</text>`;
+    return o; } },
+  umbrella: { w: 520, h: 860, svg: () => { const I = SC_INK, cx = 250, cy = 330; let seg = "";
+    for (let k = 0; k < 8; k++) { const a0 = k * Math.PI / 4, a1 = (k + 1) * Math.PI / 4;
+      seg += `<path d="M0 0 L${(240 * Math.cos(a0)).toFixed(1)} ${(200 * Math.sin(a0)).toFixed(1)} Q${(262 * Math.cos((a0 + a1) / 2)).toFixed(1)} ${(220 * Math.sin((a0 + a1) / 2)).toFixed(1)} ${(240 * Math.cos(a1)).toFixed(1)} ${(200 * Math.sin(a1)).toFixed(1)}Z" fill="${k % 2 ? "#FFF1D6" : "#E8505B"}" stroke="${I}" stroke-width="6" stroke-linejoin="round"/>`; }
+    return `<path d="M${cx + 6} ${cy} L262 860" stroke="${I}" stroke-width="18" stroke-linecap="round"/><path d="M${cx + 6} ${cy} L262 860" stroke="#C9CED8" stroke-width="8" stroke-linecap="round"/>
+      <g transform="translate(${cx} ${cy}) rotate(-14)">${seg}<circle r="18" fill="#FFD84D" stroke="${I}" stroke-width="6"/></g>
+      <path d="M150 860 L170 740 H360 L380 860Z" fill="#C8955A" stroke="${I}" stroke-width="7" stroke-linejoin="round"/><path d="M160 800 H370" stroke="#9E6E3E" stroke-width="6"/>
+      <g>${_MKFRUIT.mango(265, 742)}</g>`; } },
+  snack_bag: { w: 120, h: 170, svg: () => snackBag(60, 22, 2, 0, true) },
+});

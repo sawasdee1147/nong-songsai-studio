@@ -1,0 +1,215 @@
+<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<!-- สร้างโดย tools/story/build.py จาก story.json — แก้ที่ story.json แทน -->
+<script src="assets/lib/gsap.min.js"></script><script src="assets/lib/kid.js"></script><script src="assets/lib/scenes.js"></script>
+<style>
+@font-face{font-family:"NST";font-weight:700;src:url("assets/fonts/noto-sans-thai-thai-700-normal.woff2") format("woff2")}
+@font-face{font-family:"NST";font-weight:900;src:url("assets/fonts/noto-sans-thai-thai-900-normal.woff2") format("woff2")}
+@font-face{font-family:"NS";font-weight:700;src:url("assets/fonts/noto-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"NS";font-weight:900;src:url("assets/fonts/noto-sans-latin-900-normal.woff2") format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1B1E2E}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"NST","NS",sans-serif;color:#2B2B2B}
+.L{position:absolute;inset:0;visibility:hidden;overflow:hidden}.cam{position:absolute;inset:0;transform-origin:50% 55%}
+.bgw{position:absolute;inset:0}.ch{position:absolute}.br{position:absolute;inset:0}.k{position:absolute;inset:0}.k svg{width:100%;height:100%}
+.glass,.fgw{position:absolute;inset:0}[data-glassy]{filter:brightness(.62) saturate(.7) blur(1.2px)}
+.bl{visibility:hidden}.dim{position:absolute;inset:0;background:#05060E;opacity:0;pointer-events:none}.js{z-index:10}.flash{position:absolute;inset:0;background:#fff;opacity:0}.redtint{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 35%,rgba(120,10,20,.55) 100%)}.blanket{position:absolute;inset:0}
+.card{position:absolute;left:90px;top:230px;width:900px;padding:28px 40px 24px;border-radius:28px;background:#FFF8EC;border:6px solid #2B2B2B;box-shadow:10px 10px 0 #2B2B2B;opacity:0;z-index:15}
+.card .ck{font-weight:700;font-size:38px}.card .cn{font-weight:900;font-size:130px;line-height:1.05;font-family:"NS","NST"}
+.card .cn small{font-size:54px;margin-left:12px}.card .cs{font-weight:700;font-size:26px;color:#7a6f60;margin-top:6px;font-family:"NS","NST"}
+.card.next{top:300px}.card .nx{font-weight:900;font-size:60px;line-height:1.35;margin-top:6px}
+.chip{position:absolute;left:70px;top:230px;padding:12px 26px;border-radius:18px;background:#FFF8EC;border:5px solid #2B2B2B;box-shadow:6px 6px 0 #2B2B2B;display:flex;gap:14px;align-items:center;opacity:0;z-index:16}
+.chip b{font-weight:900;font-size:50px;font-family:"NS","NST"}.chip span{font-weight:700;font-size:32px}
+.cap{position:absolute;left:60px;right:140px;top:1440px;text-align:center;visibility:hidden;z-index:20}
+.cap div{display:inline-block;background:#fff;border:6px solid #2B2B2B;border-radius:24px;padding:18px 30px 12px;font-weight:900;font-size:72px;line-height:1.42;box-shadow:8px 8px 0 #2B2B2B}
+.cap .y{color:#E0704F}
+.cap.rule div{background:#E23B3B;color:#fff;font-size:78px;border-width:7px;box-shadow:10px 10px 0 #2B2B2B}.cap.rule .y{color:#FFD84D}
+.w{white-space:nowrap}
+.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.wk>.k{display:none}.wk>.k svg{overflow:visible}
+.pl{position:absolute;inset:0}.prop{position:absolute}.prop svg{width:100%;height:auto;overflow:visible}.spd{opacity:0}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="hblur" x="-10%" width="120%"><feGaussianBlur stdDeviation="34 0"/></filter></svg><div id="root" data-composition-id="main" data-start="0" data-duration="20.142" data-width="1080" data-height="1920">
+<audio id="vo" src="assets/audio/mix.wav" data-start="0" data-duration="20.142" data-volume="1"></audio>
+<div class="L" id="sc1"><div class="hh"><div class="cam"><div class="bgw" data-parbg="market_side" data-par="0,409"></div><div class="pl" data-pf="1"><div class="ch" id="sc1c0" style="left:560px;top:562px;width:230px;height:354px;transform-origin:0 0"><div class="hp" id="sc1c0h"><div class="br" id="sc1c0b"><div class="rx" id="sc1c0r"><div class="wk" id="sc1c0w"></div></div></div></div></div></div><div class="ch" id="sc1c1" style="left:200px;top:842px;width:380px;height:585px;transform-origin:0 0"><div class="hp" id="sc1c1h"><div class="br" id="sc1c1b"><div class="rx" id="sc1c1r"><div class="wk" id="sc1c1w"></div></div></div></div></div><div class="fgw" data-parf="market_side" data-par="0,409"></div></div></div></div>
+<div class="L" id="sc2"><div class="hh"><div class="cam"><div class="bgw" data-bg="market_side"></div><div class="ch" id="sc2c0" style="left:20px;top:842px;width:380px;height:585px;transform-origin:0 0"><div class="hp" id="sc2c0h"><div class="br" id="sc2c0b"><div class="rx" id="sc2c0r"><div class="wk" id="sc2c0w"></div></div></div></div></div><div class="ch" id="sc2c1" style="left:420px;top:577px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc2c1h"><div class="br" id="sc2c1b"><div class="rx" id="sc2c1r"><div class="wk" id="sc2c1w"></div></div></div></div></div><div class="ch" id="sc2c2" style="left:560px;top:577px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc2c2h"><div class="br" id="sc2c2b"><div class="rx" id="sc2c2r"><div class="wk" id="sc2c2w"></div></div></div></div></div><div class="ch" id="sc2c3" style="left:700px;top:577px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc2c3h"><div class="br" id="sc2c3b"><div class="rx" id="sc2c3r"><div class="wk" id="sc2c3w"></div></div></div></div></div><div class="ch" id="sc2c4" style="left:840px;top:577px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc2c4h"><div class="br" id="sc2c4b"><div class="rx" id="sc2c4r"><div class="wk" id="sc2c4w"></div></div></div></div></div></div></div></div>
+<div class="L" id="sc3"><div class="hh"><div class="cam"><div class="bgw" data-parbg="market_side" data-par="0,1981"></div><div class="ch" id="sc3c0" style="left:40px;top:606px;width:200px;height:308px;transform-origin:0 0"><div class="hp" id="sc3c0h"><div class="br" id="sc3c0b"><div class="rx" id="sc3c0r"><div class="wk" id="sc3c0w"></div></div></div></div></div><div class="ch" id="sc3c1" style="left:330px;top:606px;width:200px;height:308px;transform-origin:0 0"><div class="hp" id="sc3c1h"><div class="br" id="sc3c1b"><div class="rx" id="sc3c1r"><div class="wk" id="sc3c1w"></div></div></div></div></div><div class="ch" id="sc3c2" style="left:-230px;top:1047px;width:240px;height:369px;transform-origin:0 0"><div class="hp" id="sc3c2h"><div class="br" id="sc3c2b"><div class="rx" id="sc3c2r"><div class="wk" id="sc3c2w"></div></div></div></div></div><div class="ch" id="sc3c3" style="left:-40px;top:1047px;width:240px;height:369px;transform-origin:0 0"><div class="hp" id="sc3c3h"><div class="br" id="sc3c3b"><div class="rx" id="sc3c3r"><div class="wk" id="sc3c3w"></div></div></div></div></div><div class="ch" id="sc3c4" style="left:300px;top:842px;width:380px;height:585px;transform-origin:0 0"><div class="hp" id="sc3c4h"><div class="br" id="sc3c4b"><div class="rx" id="sc3c4r"><div class="wk" id="sc3c4w"></div></div></div></div></div><div class="fgw" data-parf="market_side" data-par="0,1981" data-spd=1></div></div></div></div>
+<div class="L" id="sc4"><div class="hh"><div class="cam"><div class="bgw" data-bg="market_side"></div><div class="prop" data-prop="snack_bag" style="left:880px;top:1240px;width:110px"></div><div class="ch" id="sc4c0" style="left:-20px;top:1077px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc4c0h"><div class="br" id="sc4c0b"><div class="rx" id="sc4c0r"><div class="wk" id="sc4c0w"></div></div></div></div></div><div class="ch" id="sc4c1" style="left:160px;top:1077px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc4c1h"><div class="br" id="sc4c1b"><div class="rx" id="sc4c1r"><div class="wk" id="sc4c1w"></div></div></div></div></div><div class="ch" id="sc4c2" style="left:60px;top:577px;width:220px;height:338px;transform-origin:0 0"><div class="hp" id="sc4c2h"><div class="br" id="sc4c2b"><div class="rx" id="sc4c2r"><div class="wk" id="sc4c2w"></div></div></div></div></div><div class="ch" id="sc4c3" style="left:560px;top:880px;width:360px;height:554px;transform-origin:0 0"><div class="hp" id="sc4c3h"><div class="br" id="sc4c3b"><div class="rx" id="sc4c3r"><div class="wk" id="sc4c3w"></div></div></div></div></div><div class="prop" data-prop="umbrella" style="left:250px;top:560px;width:520px"></div></div></div></div>
+<div class="L" id="sc5"><div class="hh"><div class="cam"><div class="bgw" data-parbg="market_side" data-par="0,622"></div><div class="prop pl" data-pf=1 data-prop="fruit_stall" style="left:600px;top:780px;width:560px"></div><div class="ch" id="sc5c0" style="left:40px;top:1150px;width:170px;height:262px;transform-origin:0 0"><div class="hp" id="sc5c0h"><div class="br" id="sc5c0b"><div class="rx" id="sc5c0r"><div class="wk" id="sc5c0w"></div></div></div></div></div><div class="ch" id="sc5c1" style="left:330px;top:842px;width:380px;height:585px;transform-origin:0 0"><div class="hp" id="sc5c1h"><div class="br" id="sc5c1b"><div class="rx" id="sc5c1r"><div class="wk" id="sc5c1w"></div></div></div></div></div><div class="fgw" data-parf="market_side" data-par="0,622"></div></div></div></div>
+<div class="chip" id="ck1"><b>15:35</b><span>ตลาดลพบุรี (สมมติ)</span></div>
+<div class="cap" id="cp1"><div><span class="w">ลิงตัวนั้น</span> <span class="w">ยิ้มให้คุณทำไม?</span></div></div>
+<div class="cap" id="cp2"><div><span class="w">ลิงสิบตัว</span> <span class="w">กระโดดลงมา!</span></div></div>
+<div class="cap" id="cp3"><div><span class="w"><span class="y">วิ่ง!!</span></span></div></div>
+<div class="cap" id="cp4"><div><span class="w">เดี๋ยวนะ</span> <span class="w">ลิงมองอะไรอยู่?</span></div></div>
+<div class="cap" id="cp5"><div><span class="w">หัวลิงหันตามถุง!</span></div></div>
+<div class="cap" id="cp6"><div><span class="w">ยัดถุงเข้าไปในเสื้อ!</span></div></div>
+<div class="cap" id="cp7"><div><span class="w">ลิงเริ่มหมดสนใจ</span> <span class="w">แยกย้ายไป!</span></div></div>
+<div class="cap" id="cp8"><div><span class="w">ชายถุงโผล่</span> <span class="w">ลิงตัวเล็กเอียงหัว</span></div></div>
+</div>
+<script>
+document.querySelectorAll("[data-kid]").forEach(e=>e.innerHTML=kid(JSON.parse(e.dataset.kid)));
+document.querySelectorAll("[data-bg]").forEach(e=>e.innerHTML=(BG[e.dataset.bg]||BG.cream)());
+document.querySelectorAll("[data-fg]").forEach(e=>e.innerHTML=(typeof FG!=="undefined"&&FG[e.dataset.fg])?FG[e.dataset.fg]():"");
+document.querySelectorAll("[data-glass]").forEach(e=>{const g=typeof GLASS!=="undefined"&&GLASS[e.dataset.glass];if(g)e.style.clipPath=`inset(${g[1]}px ${1080-g[0]-g[2]}px ${1920-g[1]-g[3]}px ${g[0]}px)`;});
+document.querySelectorAll("[data-glassy]").forEach(e=>e.style.opacity=e.dataset.glassy);
+document.querySelectorAll(".blanket").forEach(e=>e.innerHTML=BLANKET);
+
+// ---- motion runtime (build.py) ----
+const ACTOR=o=>((typeof ACTORS!=="undefined"&&o.kind&&ACTORS[o.kind])||kid)(o);
+const MFPS=30, MPH=16; let _mN=0; const _mW=[];
+function motion(sel,segs){
+  const box=document.querySelector(sel+"w"), fr=new Map(); let last=-1, ph=0, turnPrev=null, tT=0;
+  const get=o=>{const k=JSON.stringify(o); if(!fr.has(k)){const d=document.createElement("div");d.className="k";d.innerHTML=ACTOR(o);box.appendChild(d);fr.set(k,fr.size);} return fr.get(k);};
+  const W=segs.some(s=>s.watch), plan=[];
+  segs.forEach((s,n)=>{
+    const g=GAIT[s.o.gait]||GAIT.idle, P=g.P/(s.sp||1), cyc=g.S>0, side=!!s.o.dir;
+    const baseTurn=s.o.turn!==undefined?s.o.turn:(cyc&&side?s.o.dir*.55:0);
+    const from=turnPrev===null?baseTurn:turnPrev;
+    for(let f=Math.ceil(s.t0*MFPS-1e-6); f/MFPS<s.t1-1e-6; f++){
+      const t=f/MFPS, dt=t-s.t0;
+      const p=s.still?0:Math.floor((((ph+dt/P)%1)+1)%1*MPH)/MPH;
+      let tu=baseTurn;
+      if(s.look) tu=Math.round(.9*Math.sin(dt/1.5*Math.PI*2)*4)/4;
+      else if(dt<.18&&from!==baseTurn) tu=Math.round((from+(baseTurn-from)*dt/.18)*4)/4;
+      const o={...s.o, phase:p, turn:tu};
+      if(!s.nb&&!cyc&&s.o.gait!=="air"&&["norm","up","side","shock","sad","worry",undefined].includes(s.o.eye)&&((t+1.3)%2.9)<.12){o.eye="blink"; if(o.lamp===true)o.lamp="lens";}
+      if(o.back) delete o.turn;
+      if(s.tilt) o.htilt=Math.round(Math.min(1,dt/.3)*(o.kind==="monkey"?6:4))*3; // เอียงหัวงงๆ ค่อยๆ เอียงใน 0.3 วิ
+      if(W){plan.push([t,o,s.watch||null]);continue;}
+      const idx=get(o); if(idx!==last){tl.set(box,{attr:{"data-f":idx}},t);last=idx;}
+    }
+    ph+=(s.t1-s.t0)/P; turnPrev=baseTurn; if(segs[n+1]&&segs[n+1].look)turnPrev=0;
+  });
+  if(W){_mW.push({sel,box,get,plan});return;}
+  if(!box.hasAttribute("data-f"))box.setAttribute("data-f",0);
+  _mN=Math.max(_mN,fr.size);
+}
+// "watch": หันหัวตามเป้า (ถุง .kbag ในเฟรมที่เห็นอยู่ของเป้า หรือกลางตัวเป้า) — เลื่อน timeline ไปทีละ 1/15 วิ วัดตำแหน่งจริงบนจอ
+// (รวมกล้อง/ฉากเลื่อน/การเดิน) แล้วสร้างเฟรมหัวหันตามมุม (ปัดทีละ 10°) — ทำครั้งเดียวตอนโหลดหน้า ผลเหมือนเดิมทุกครั้ง
+function motionWatch(){
+  if(!_mW.length) return;
+  motionCss();
+  const Q=t=>Math.round(t*15)/15, need=new Map();
+  _mW.forEach(w=>w.plan.forEach(p=>{if(p[2]){const q=Q(p[0]);if(!need.has(q))need.set(q,new Set());need.get(q).add(w);}}));
+  const tc=(tsel)=>{const ch=document.querySelector(tsel), bx=document.querySelector(tsel+"w");
+    const fr=bx&&bx.children[+(bx.getAttribute("data-f")||0)], bag=fr&&fr.querySelector(".kbag");
+    const r=(bag||ch).getBoundingClientRect(); return bag?[r.x+r.width/2,r.y+r.height/2]:[r.x+r.width/2,r.y+r.height*.8];};
+  [...need.keys()].sort((a,b)=>a-b).forEach(q=>{ tl.seek(q,false);
+    need.get(q).forEach(w=>{ const p=w.plan.find(p=>p[2]&&Q(p[0])===q), o=p[1], r=document.querySelector(w.sel).getBoundingClientRect();
+      const sit=!(GAIT[o.gait]&&GAIT[o.gait].S>0)&&o.gait!=="air", d=o.dir<0?-1:1;
+      let fx=o.kind==="monkey"?((sit?170:228)-20)/260:.5, fy=o.kind==="monkey"?((sit?212:240)+40)/400:.45; if(o.kind==="monkey"&&d<0)fx=1-fx;
+      const [tx,ty]=tc(p[2]), a=Math.atan2(ty-(r.y+r.height*fy), tx-(r.x+r.width*fx))*180/Math.PI;
+      (w.ang||(w.ang=new Map())).set(q,Math.round(a/10)*10); }); });
+  tl.seek(0,false);
+  _mW.forEach(w=>{let last=-1;
+    w.plan.forEach(([t,o,ws])=>{ if(ws&&w.ang&&w.ang.has(Q(t))){const a=w.ang.get(Q(t));
+        if(o.kind==="monkey"){o.gaze=a; delete o.turn;} else {o.turn=Math.round(Math.cos(a*Math.PI/180)*4)/4;}}
+      const idx=w.get(o); if(idx!==last){tl.set(w.box,{attr:{"data-f":idx}},t);last=idx;} });
+    if(!w.box.hasAttribute("data-f"))w.box.setAttribute("data-f",0);
+    _mN=Math.max(_mN,w.box.children.length); });
+}
+function motionCss(){let c="";for(let i=0;i<_mN;i++)c+=`.wk[data-f="${i}"]>.k:nth-child(${i+1}){display:block}`;const st=document.createElement("style");st.textContent=c;document.head.appendChild(st);}
+function parBuild(e,front){
+  const P=PAR[e.dataset.parbg||e.dataset.parf], [d0,d1]=e.dataset.par.split(",").map(Number);
+  const lay=(L,cls)=>{const a=Math.min(L.f*d0,L.f*d1), b=Math.max(L.f*d0,L.f*d1)+1080;
+    return `<div class="pl ${cls||""}" data-pf="${L.f}">${_tileUse(L.tile(),L.w,Math.floor(a/L.w),Math.floor(b/L.w))}</div>`;};
+  let h=front?"":P.sky(); for(const L of P.layers) if(!!L.front===!!front) h+=lay(L);
+  if(front){ if(e.dataset.spd) h+=lay({f:2.6,w:1600,tile:_speedLines},"spd"); if(P.over) h+=P.over(); }
+  e.innerHTML=h;
+}
+function track(sel,keys){
+  const r=document.querySelector(sel), ls=r.querySelectorAll("[data-pf]");
+  ls.forEach(el=>{const f=+el.dataset.pf; keys.forEach(([t0,t1,D0,D1,v0,v1])=>{ if(D0===D1) return;
+    const e=(v0===v1)?"none":(u=>(v0*u+(v1-v0)*u*u/2)/((v0+v1)/2));
+    tl.fromTo(el,{x:-f*D0},{x:-f*D1,duration:t1-t0,ease:e,immediateRender:false},t0);});
+    tl.set(el,{x:-f*keys[0][2]},keys[0][0]);});
+}
+document.querySelectorAll("[data-parbg]").forEach(e=>parBuild(e,false));
+document.querySelectorAll("[data-parf]").forEach(e=>parBuild(e,true));
+document.querySelectorAll("[data-prop]").forEach(e=>{const P=PROPS[e.dataset.prop];if(P)e.innerHTML=`<svg viewBox="0 0 ${P.w} ${P.h}">${P.svg()}</svg>`;});
+window.__timelines=window.__timelines||{};
+const tl=gsap.timeline({paused:true});window.__timelines["main"]=tl;
+const show=(e,a,b)=>{tl.set(e,{visibility:"visible"},a);if(b!==undefined)tl.set(e,{visibility:"hidden"},b);};
+const blink=(e,a)=>{tl.set(e,{visibility:"visible"},a);tl.set(e,{visibility:"hidden"},a+.12);};
+const card=(e,a,b)=>{tl.fromTo(e,{opacity:0,scale:1.12},{opacity:1,scale:1,duration:.35,ease:"back.out(1.7)",immediateRender:false},a);tl.to(e,{opacity:0,duration:.2},b-.2);};
+const chip=(e,a,b)=>{tl.fromTo(e,{opacity:0,y:-30},{opacity:1,y:0,duration:.3,ease:"back.out(1.6)",immediateRender:false},a);tl.to(e,{opacity:0,duration:.2},b-.2);};
+function flk(s,ev){const r=document.querySelector(s),d=r.querySelector(".dim"),lm=r.querySelectorAll(".el-emlight"),gl=r.querySelectorAll(".el-emglow");
+  ev.forEach(([a,b,v])=>{tl.fromTo(d,{opacity:0},{opacity:v,duration:.03,ease:"none",immediateRender:false},a);
+    tl.fromTo(d,{opacity:v},{opacity:0,duration:.06,ease:"none",immediateRender:false},b);
+    if(lm.length){tl.set(lm,{fill:v>.5?"#4F4A3A":"#A89C72"},a);tl.set(lm,{fill:"#FFE9A8"},b);}
+    if(gl.length){tl.set(gl,{opacity:Math.max(0,1-v*1.4)},a);tl.set(gl,{opacity:1},b);}});
+}
+function pulse(s,a,b){const r=document.querySelector(s),pa=r.querySelectorAll(".fx-pulse-a"),pb=r.querySelectorAll(".fx-pulse-b");
+  if(!pa.length&&!pb.length)return;const n=Math.max(0,Math.ceil((b-a)/.6));
+  if(pa.length)tl.fromTo(pa,{opacity:.15},{opacity:1,duration:.6,yoyo:true,repeat:n,ease:"sine.inOut",immediateRender:false},a);
+  if(pb.length)tl.fromTo(pb,{opacity:1},{opacity:.15,duration:.6,yoyo:true,repeat:n,ease:"sine.inOut",immediateRender:false},a);
+}
+function buildPush(sel,t0,dur){
+  const box=document.querySelector(sel); const n=Math.ceil(Math.min(dur,4.0)*15);
+  for(let f=0;f<=n;f++){const d=document.createElement("div");d.className="k";d.style.visibility="hidden";
+    d.innerHTML=kid(pushGlassesPose(Math.min(f/15,3.3)));box.appendChild(d);
+    tl.set(d,{visibility:"visible"},t0+f/15); if(f<n) tl.set(d,{visibility:"hidden"},t0+(f+1)/15);}
+}
+motion("#sc1c0",[{"t0": 0.0, "t1": 2.556, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc1c1"}]);
+motion("#sc1c1",[{"t0": 0.0, "t1": 2.556, "o": {"mo": "smile", "hold": "bag", "gait": "walk", "dir": 1}, "sp": 1}]);
+track("#sc1",[[0.0, 2.556, 0.0, 408.96, 160.0, 160.0]]);
+pulse("#sc1",0.000,2.556);
+show("#sc1",0.000,2.556);
+tl.fromTo("#sc1 .cam",{scale:1.45,x:-446.0,y:-84.0,transformOrigin:"0px 0px"},{scale:1.0,x:0.0,y:0.0,duration:1.6,ease:"power2.inOut",immediateRender:false},0.500);
+tl.fromTo("#sc2c0r",{y:0},{y:-116.923,duration:.16,ease:"power2.out",immediateRender:false},3.106);tl.to("#sc2c0r",{y:0,duration:.22,ease:"power2.in"},3.266);tl.fromTo("#sc2c0b",{scaleY:.86,scaleX:1.08},{scaleY:1,scaleX:1,duration:.25,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false},3.486);
+motion("#sc2c0",[{"t0": 2.556, "t1": 3.106, "o": {"arm": "belly", "eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "hold": "bag", "gait": "idle", "dir": 1}, "sp": 1}, {"t0": 3.106, "t1": 3.486, "o": {"arm": "belly", "eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "hold": "bag", "gait": "air", "dir": 1}, "sp": 1}, {"t0": 3.486, "t1": 4.959, "o": {"arm": "belly", "eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "hold": "bag", "gait": "idle", "dir": 1}, "sp": 1}]);
+tl.fromTo("#sc2c1",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:0.0,y:500.0,scale:1.0,duration:0.550,ease:"sine.inOut",immediateRender:false},2.756);
+tl.fromTo("#sc2c1h",{y:0},{y:-70,duration:0.275,ease:"power2.out",immediateRender:false},2.756);tl.to("#sc2c1h",{y:0,duration:0.275,ease:"power2.in"},3.031);tl.fromTo("#sc2c1b",{scaleY:.86,scaleX:1.08},{scaleY:1,scaleX:1,duration:.22,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false},3.306);
+motion("#sc2c1",[{"t0": 2.556, "t1": 2.756, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}, {"t0": 2.756, "t1": 3.306, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "air", "dir": -1}, "sp": 1}, {"t0": 3.306, "t1": 4.959, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}]);
+tl.fromTo("#sc2c2",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:0.0,y:500.0,scale:1.0,duration:0.550,ease:"sine.inOut",immediateRender:false},2.756);
+tl.fromTo("#sc2c2h",{y:0},{y:-70,duration:0.275,ease:"power2.out",immediateRender:false},2.756);tl.to("#sc2c2h",{y:0,duration:0.275,ease:"power2.in"},3.031);tl.fromTo("#sc2c2b",{scaleY:.86,scaleX:1.08},{scaleY:1,scaleX:1,duration:.22,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false},3.306);
+motion("#sc2c2",[{"t0": 2.556, "t1": 2.756, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}, {"t0": 2.756, "t1": 3.306, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "air", "dir": -1}, "sp": 1}, {"t0": 3.306, "t1": 4.959, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}]);
+tl.fromTo("#sc2c3",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:0.0,y:500.0,scale:1.0,duration:0.550,ease:"sine.inOut",immediateRender:false},2.756);
+tl.fromTo("#sc2c3h",{y:0},{y:-70,duration:0.275,ease:"power2.out",immediateRender:false},2.756);tl.to("#sc2c3h",{y:0,duration:0.275,ease:"power2.in"},3.031);tl.fromTo("#sc2c3b",{scaleY:.86,scaleX:1.08},{scaleY:1,scaleX:1,duration:.22,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false},3.306);
+motion("#sc2c3",[{"t0": 2.556, "t1": 2.756, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}, {"t0": 2.756, "t1": 3.306, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "air", "dir": -1}, "sp": 1}, {"t0": 3.306, "t1": 4.959, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}]);
+tl.fromTo("#sc2c4",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:0.0,y:500.0,scale:1.0,duration:0.550,ease:"sine.inOut",immediateRender:false},2.756);
+tl.fromTo("#sc2c4h",{y:0},{y:-70,duration:0.275,ease:"power2.out",immediateRender:false},2.756);tl.to("#sc2c4h",{y:0,duration:0.275,ease:"power2.in"},3.031);tl.fromTo("#sc2c4b",{scaleY:.86,scaleX:1.08},{scaleY:1,scaleX:1,duration:.22,ease:"back.out(3)",transformOrigin:"50% 100%",immediateRender:false},3.306);
+motion("#sc2c4",[{"t0": 2.556, "t1": 2.756, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}, {"t0": 2.756, "t1": 3.306, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "air", "dir": -1}, "sp": 1}, {"t0": 3.306, "t1": 4.959, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": -1}, "sp": 1, "watch": "#sc2c0"}]);
+pulse("#sc2",2.556,4.959);
+show("#sc2",2.556,4.959);tl.fromTo("#sc2 .cam",{scale:1},{scale:1.04,duration:2.403,ease:"none",immediateRender:false},2.556);
+tl.fromTo("#sc2",{scale:1.35},{scale:1,duration:.3,ease:"expo.out",immediateRender:false},2.556);
+motion("#sc3c0",[{"t0": 4.959, "t1": 7.622, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "run", "dir": 1}, "sp": 1, "watch": "#sc3c4"}, {"t0": 7.622, "t1": 11.184, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "idle", "dir": 1}, "sp": 1, "watch": "#sc3c4"}]);
+motion("#sc3c1",[{"t0": 4.959, "t1": 7.622, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "run", "dir": 1}, "sp": 1, "watch": "#sc3c4"}, {"t0": 7.622, "t1": 11.184, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "idle", "dir": 1}, "sp": 1, "watch": "#sc3c4"}]);
+motion("#sc3c2",[{"t0": 4.959, "t1": 7.622, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "run", "dir": 1}, "sp": 1, "watch": "#sc3c4"}, {"t0": 7.622, "t1": 11.184, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "idle", "dir": 1}, "sp": 1, "watch": "#sc3c4"}]);
+motion("#sc3c3",[{"t0": 4.959, "t1": 7.622, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "run", "dir": 1}, "sp": 1, "watch": "#sc3c4"}, {"t0": 7.622, "t1": 11.184, "o": {"kind": "monkey", "eye": "wary", "mo": "grin", "gait": "idle", "dir": 1}, "sp": 1, "watch": "#sc3c4"}]);
+motion("#sc3c4",[{"t0": 4.959, "t1": 7.622, "o": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig", "hold": "bag", "glow": true, "gait": "run", "dir": 1}, "sp": 1}, {"t0": 7.622, "t1": 9.423, "o": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "hold": "bag", "glow": true, "arm": "raise", "gait": "idle", "dir": -1}, "sp": 1}, {"t0": 9.423, "t1": 11.184, "o": {"eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?", "hold": "bag", "glow": true, "arm": "raise_l", "gait": "idle", "dir": -1}, "sp": 1}]);
+track("#sc3",[[4.959, 7.622, 0.0, 1810.84, 680.0, 680.0], [7.622, 8.122, 1810.84, 1980.84, 680.0, 0.0], [8.122, 11.184, 1980.84, 1980.84, 0.0, 0.0]]);
+tl.to("#sc3 .spd",{opacity:0.90,duration:0.300},4.959);
+tl.fromTo("#sc3 .hh",{y:-5,rotation:-.35},{y:5,rotation:.35,duration:.26,yoyo:true,repeat:9,ease:"sine.inOut",immediateRender:false},4.959);tl.to("#sc3 .hh",{y:0,rotation:0,duration:.2},7.559);
+tl.to("#sc3 .spd",{opacity:0.90,duration:0.300},7.622);
+tl.fromTo("#sc3 .hh",{y:-5,rotation:-.35},{y:5,rotation:.35,duration:.26,yoyo:true,repeat:0,ease:"sine.inOut",immediateRender:false},7.622);tl.to("#sc3 .hh",{y:0,rotation:0,duration:.2},7.882);
+tl.to("#sc3 .spd",{opacity:0.00,duration:0.300},8.122);
+pulse("#sc3",4.959,11.184);
+show("#sc3",4.959,11.534);
+tl.fromTo("#sc3 .cam",{scale:1.0,x:0.0,y:0.0,transformOrigin:"0px 0px"},{scale:1.12,x:-20.0,y:-160.0,duration:0.8,ease:"power2.inOut",immediateRender:false},4.959);
+tl.fromTo("#sc2",{x:0},{x:-760,duration:.14,ease:"power2.in",immediateRender:false},4.819);tl.set("#sc2",{filter:"url(#hblur)"},4.819);tl.fromTo("#sc3",{x:760},{x:0,duration:.2,ease:"power2.out",immediateRender:false},4.959);tl.set("#sc3",{filter:"url(#hblur)"},4.959);tl.set("#sc3",{filter:"none"},5.119);
+tl.fromTo("#sc4c0",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:-260.0,y:0.0,scale:1.0,duration:2.551,ease:"power1.in",immediateRender:false},13.441);
+motion("#sc4c0",[{"t0": 11.184, "t1": 13.441, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "idle", "dir": 1}, "sp": 1, "look": 1}, {"t0": 13.441, "t1": 15.992, "o": {"kind": "monkey", "eye": "norm", "mo": "o", "gait": "run", "dir": -1}, "sp": 1.0}]);
+tl.fromTo("#sc4c1",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:980.0,y:0.0,scale:1.0,duration:2.431,ease:"power1.in",immediateRender:false},13.561);
+motion("#sc4c1",[{"t0": 11.184, "t1": 13.561, "o": {"kind": "monkey", "eye": "norm", "mo": "smile", "gait": "idle", "dir": 1}, "sp": 1, "look": 1}, {"t0": 13.561, "t1": 15.992, "o": {"kind": "monkey", "eye": "norm", "mo": "smile", "gait": "run", "dir": 1}, "sp": 1.12}]);
+motion("#sc4c2",[{"t0": 11.184, "t1": 13.441, "o": {"kind": "monkey", "eye": "norm", "mo": "smile", "gait": "idle", "dir": 1}, "sp": 1, "look": 1}, {"t0": 13.441, "t1": 15.992, "o": {"kind": "monkey", "eye": "norm", "mo": "smile", "gait": "idle", "dir": 1, "turn": 0}, "sp": 1, "tilt": 1}]);
+tl.fromTo("#sc4c3",{x:0.0,y:0.0,scale:1.0,transformOrigin:"0px 0px"},{x:140.0,y:0.0,scale:1.0,duration:2.551,ease:"sine.inOut",immediateRender:false},13.441);
+motion("#sc4c3",[{"t0": 11.184, "t1": 13.441, "o": {"arm": "belly", "eye": "side", "brow": "worry", "mo": "o", "ah": "droop", "hold": "shirt", "gait": "crouch", "dir": -1}, "sp": 1}, {"t0": 13.441, "t1": 15.992, "o": {"arm": "belly", "eye": "norm", "brow": "norm", "mo": "smile", "ah": "?", "hold": "shirt", "gait": "walk", "dir": 1}, "sp": 0.7}]);
+pulse("#sc4",11.184,15.992);
+show("#sc4",11.184,15.992);tl.fromTo("#sc4 .cam",{scale:1},{scale:1.04,duration:4.808,ease:"none",immediateRender:false},11.184);
+tl.fromTo("#sc4",{opacity:0},{opacity:1,duration:.35,ease:"power1.inOut",immediateRender:false},11.184);
+motion("#sc5c0",[{"t0": 15.992, "t1": 17.042, "o": {"kind": "monkey", "young": true, "mo": "smile", "gait": "walk", "dir": 1}, "sp": 0.8, "watch": "#sc5c1"}, {"t0": 17.042, "t1": 20.142, "o": {"kind": "monkey", "young": true, "mo": "smile", "gait": "idle", "dir": 1}, "sp": 0.8, "tilt": 1, "watch": "#sc5c1"}]);
+motion("#sc5c1",[{"t0": 15.992, "t1": 20.142, "o": {"arm": "belly", "mo": "smile", "hold": "shirt_peek", "glow": true, "gait": "walk", "dir": 1}, "sp": 1}]);
+track("#sc5",[[15.992, 20.142, 0.0, 622.5, 150.0, 150.0]]);
+pulse("#sc5",15.992,20.142);
+show("#sc5",15.992,20.142);tl.fromTo("#sc5 .cam",{scale:1},{scale:1.06,duration:4.150,ease:"none",immediateRender:false},15.992);
+tl.fromTo("#sc4",{x:0},{x:760,duration:.14,ease:"power2.in",immediateRender:false},15.852);tl.set("#sc4",{filter:"url(#hblur)"},15.852);tl.fromTo("#sc5",{x:-760},{x:0,duration:.2,ease:"power2.out",immediateRender:false},15.992);tl.set("#sc5",{filter:"url(#hblur)"},15.992);tl.set("#sc5",{filter:"none"},16.152);
+chip("#ck1",0.000,2.900);
+show("#cp1",-0.050,2.556);
+show("#cp2",2.556,4.959);
+show("#cp3",4.959,7.572);
+show("#cp4",7.572,9.373);
+show("#cp5",9.373,11.184);
+show("#cp6",11.184,13.391);
+show("#cp7",13.391,15.992);
+show("#cp8",15.992,19.142);
+motionWatch();motionCss();
+tl.set({},{},20.142);
+</script></body></html>

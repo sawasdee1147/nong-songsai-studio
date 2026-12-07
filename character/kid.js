@@ -124,9 +124,49 @@ function arms(t){
     case "shrug": return arm(Ls,[76,262],[66,236])+arm(Rs,[224,262],[234,236]);
     case "left": return arm(Ls,[90,280],[96,302]);
     case "cover": return arm(Ls,[90,220],[122,196])+arm(Rs,[210,220],[178,196]);
+    case "raise": return arm(Ls,[90,280],[96,302])+arm(Rs,[230,220],[234,180]);   // ยกมือขวาข้างเดียว (ชูถุง)
+    case "raise_l": return arm(Ls,[70,220],[66,180])+arm(Rs,[210,280],[204,302]); // ยกมือซ้ายข้างเดียว
     default: return arm(Ls,[90,280],[96,302])+arm(Rs,[210,280],[204,302]);
   }
 }
+// ===================== ของถือ (hold) — เพิ่ม 2026-12-07 (EP008) =====================
+// hold: "bag" = ถือถุงขนมใส (ในมือ — แกว่งตามก้าวเมื่อเดิน/วิ่ง; arm "belly"/"cover" = กอดถุงไว้หน้าท้อง)
+//       "shirt" = ยัดถุงไว้ในเสื้อ (ท้องป่อง) · "shirt_peek" = ท้องป่อง + ชายถุงโผล่ใต้ชายเสื้อ
+// glow: true = ถุงมีประกาย (วงแสงเหลือง + ดาววิบ) · ค่าเริ่มต้นไม่มี hold -> ภาพเดิมทุกตัวอักษร
+// ถุงมี class "kbag" (build.py ใช้หาตำแหน่งถุงบนจอให้ลิงหันหัวตาม "watch")
+const HANDS={chin:{L:[96,306],R:[176,206]},up:{L:[66,174],R:[234,174]},point:{L:[96,306],R:[258,204]},belly:{L:[132,288],R:[168,288]},
+  shrug:{L:[66,230],R:[234,230]},left:{L:[96,308]},cover:{L:[122,190],R:[178,190]},raise:{L:[96,308],R:[234,174]},raise_l:{L:[66,174],R:[204,308]},
+  down:{L:[96,308],R:[204,308]}};
+function bagSide(arm){ // มือที่ถือถุง: มือที่ยกขึ้น / มือที่ว่าง
+  if(arm==="belly"||arm==="cover") return "hug";
+  if(arm==="chin"||arm==="point"||arm==="left"||arm==="raise_l") return "L";
+  return "R";
+}
+function _spark(x,y,r){return `<path d="M${x} ${y-r} Q${x+r*.18} ${y-r*.18} ${x+r} ${y} Q${x+r*.18} ${y+r*.18} ${x} ${y+r} Q${x-r*.18} ${y+r*.18} ${x-r} ${y} Q${x-r*.18} ${y-r*.18} ${x} ${y-r}Z" fill="${YEL}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;}
+// ถุงขนมใส: จุดหมุน = กลางขอบบน (x,y) · กว้าง 48 สูง 62 ที่ s=1 · ไม่มียี่ห้อ
+function snackBag(x,y,s=1,rot=0,glow=false){
+  const I=INK;
+  return `<g class="kbag" transform="translate(${_f1(x)} ${_f1(y)}) rotate(${_f1(rot)}) scale(${s})">`
+   +(glow?`<circle cx="0" cy="32" r="50" fill="${YEL}" opacity=".28"/><circle cx="0" cy="32" r="36" fill="${YEL}" opacity=".22"/>`:"")
+   +`<path d="M-22 6 L22 6 Q27 34 23 60 Q0 65 -23 60 Q-27 34 -22 6Z" fill="#E4F4FF" stroke="${I}" stroke-width="4" stroke-linejoin="round"/>
+   <g stroke="${I}" stroke-width="2.5"><circle cx="-10" cy="47" r="7" fill="#FFC24D"/><circle cx="7" cy="52" r="6" fill="#F29A4A"/><circle cx="12" cy="40" r="6" fill="#FFC24D"/><circle cx="-13" cy="56" r="4.5" fill="#F29A4A"/></g>
+   <rect x="-17" y="14" width="34" height="16" rx="5" fill="${YEL}" stroke="${I}" stroke-width="3"/><circle cx="-7" cy="22" r="4" fill="#E23B3B"/><path d="M0 19 H11 M0 25 H8" stroke="${I}" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M-24 -3 H24 V8 L20 5 L16 8 L12 5 L8 8 L4 5 L0 8 L-4 5 L-8 8 L-12 5 L-16 8 L-20 5 L-24 8Z" fill="#E0704F" stroke="${I}" stroke-width="3.5" stroke-linejoin="round"/>
+   <path d="M-15 34 L-16 56" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>`
+   +(glow?_spark(32,0,11)+_spark(-33,22,8)+_spark(28,58,7):"")+`</g>`;
+}
+// ถุงในมือ: วาดถุงห้อยจากมือ แล้ววาดมือทับ (ให้ดูเหมือนกำปากถุง)
+function bagInHand(h,rot,glow){return snackBag(h[0],h[1]+3,1,rot,glow)+`<circle cx="${_f1(h[0])}" cy="${_f1(h[1])}" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="4.5"/>`;}
+// ท้องป่อง (ถุงอยู่ในเสื้อ) — d = ทิศหัน (0 = หน้าตรง) · peek = ชายถุงโผล่ใต้ชายเสื้อ (วาดก่อนท้อง ให้ท้องบังครึ่งบน)
+function shirtBag(d,peek,glow){
+  const cx=150+d*12, I=INK;
+  let o=peek?snackBag(cx+(d||1)*24,298,.85,(d||1)*-26,glow):"";
+  o+=`<ellipse cx="${cx}" cy="294" rx="${d?50:57}" ry="31" fill="${HOOD}" stroke="${I}" stroke-width="6"/>
+   <path d="M${cx-30} 283 Q${cx-8} 274 ${cx+6} 286 M${cx+8} 300 Q${cx+24} 292 ${cx+34} 302" fill="none" stroke="${HOODD}" stroke-width="5" stroke-linecap="round"/>
+   <path d="M${cx-34} 290 Q${cx-30} 272 ${cx-14} 268" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>`;
+  return o;
+}
+
 // หมวก (วาดทับผม หลังวาดหน้า) — hat: "none" | "guard" (แก๊ปยาม) | "helmet" (หมวกนิรภัยเหลือง)
 // lamp: true = ไฟคาดหัว + ลำแสงจางๆ ชี้ขึ้นข้างบน (svg ล้นกรอบได้), "lens" = ไฟติดอยู่แต่ไม่มีลำแสง (build.py ใช้กับชั้นกะพริบตา)
 // hatTilt: องศา เอียงหมวก (เช่น 8 = หมวกยามปลอมใส่ไม่เข้าที่)
@@ -173,7 +213,8 @@ function kid(o={}){
   return kidStill(o);
 }
 function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
-             skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false}={}){
+             skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false,
+             hold="",glow=false}={}){
   if(mannequin||silhouette){ah="none";gl="none";pocket=false;strings=false;hair="bald";}
   if(silhouette){eye="none";brow="none";mo="none";}
   // ตั้งค่าสีของตัวละครนี้ชั่วคราว (arms/pushArm ใช้ตัวแปรเดียวกัน)
@@ -208,9 +249,13 @@ function kidStill({gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smi
    <path d="M104 245 Q150 222 196 245 L204 312 Q150 328 96 312Z" fill="${HOOD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
    ${pocket?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
    ${strings?`<path d="M138 236 L136 262 M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`:""}`;
+  let holdUnder="", holdHand="";
+  if(hold==="shirt"||hold==="shirt_peek") holdUnder=shirtBag(0,hold==="shirt_peek",glow);
+  else if(hold==="bag"){const sd=bagSide(push?"left":arm);
+    if(sd==="hug") holdUnder=snackBag(150,262,1,0,glow); else holdHand=bagInHand((HANDS[arm]||HANDS.down)[sd]||HANDS.down.L,0,glow);}
   const out=`<svg viewBox="20 -40 260 400"${lamp===true?' style="overflow:visible"':""}><g transform="rotate(${tilt} 150 220)">
    <ellipse cx="150" cy="344" rx="66" ry="8" fill="#0002"/>
-   ${hairBack}${body}${front?"":arms(arm)+joints}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints:""}${push?pushArm(push):""}${extra}</g></svg>`;
+   ${hairBack}${body}${holdUnder}${front?"":arms(arm)+joints+holdHand}${neck}${ahoge(ah)}${mannequin?`<g transform="translate(0 -16)">${head}</g>`:head}${(hat!=="none"||lamp)?hatSvg(hat,lamp,hatTilt):""}${front?arms(arm)+joints+holdHand:""}${push?pushArm(push):""}${extra}</g></svg>`;
   [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
   if(silhouette) return silWrap(out,SKINS[skin]||skin);
   return out;
@@ -241,7 +286,7 @@ function _leg(H,F,bendX,L1=17,L2=17){ // IK 2 ท่อน: สะโพก H ->
 function kidMotion(o){
   let {gdy=0,glint=0,push=0,gl="norm",eye="norm",brow="norm",mo="smile",ah="?",arm="down",extra="",tilt=0,front=false,
        skin="nong",hair="nong",hairColor="#2B2B2B",top="#FF8C69",pocket=true,strings=true,hat="none",hatTilt=0,lamp=false,mannequin=false,silhouette=false,
-       back=false,sweat=false,pant=false}=o;
+       back=false,sweat=false,pant=false,hold="",glow=false,htilt=0}=o;
   const gn=GAIT[o.gait]?o.gait:"idle", g=GAIT[gn], TAU=Math.PI*2;
   const dir=o.dir>0?1:o.dir<0?-1:0, side=dir!==0, cyc=g.S>0;
   let p=(((o.phase||0)%1)+1)%1; if(gn==="backstep") p=1-p;
@@ -315,8 +360,10 @@ function kidMotion(o){
     if(side){E=[S0[0]+dir*27*Math.sin(a),S0[1]+27*Math.cos(a)];Hd=[E[0]+dir*26*Math.sin(a+bend),E[1]+26*Math.cos(a+bend)];}
     else {E=[S0[0]+sgn*(5+3*Math.abs(Math.sin(a))),S0[1]+27*Math.cos(a*.7)];Hd=[E[0]-sgn*(2+10*Math.sin(Math.min(bend,1.4))),E[1]+26*Math.cos((a+bend)*.75)];}
     const C=[2*E[0]-(S0[0]+Hd[0])/2,2*E[1]-(S0[1]+Hd[1])/2];
+    HP[sgn<0?"L":"R"]=Hd;
     return sleeve(`M${_f1(S0[0])} ${_f1(S0[1])} Q${_f1(C[0])} ${_f1(C[1])} ${_f1(Hd[0])} ${_f1(Hd[1])}`)+hand(Hd[0],Hd[1]);
   };
+  const HP={}; // ตำแหน่งมือของแขนที่แกว่ง (ใช้วางถุง)
   const SL=side?[114,250]:[106,248], SR=side?[186,250]:[194,248];
   let armsSvg, armsBack="";
   const swing=(arm==="down"||arm==="swing");
@@ -332,6 +379,19 @@ function kidMotion(o){
   } else if(gn==="air"){ armsSvg=arms("up");
   } else armsSvg=arms(arm);
   if(front&&swing&&!push) armsSvg=arms(arm);
+  // ---- ของถือ: ถุงในมือ (แกว่งตามก้าว) / กอดถุง / ถุงในเสื้อ ----
+  let holdUnder="", holdHand="";
+  if(hold==="shirt"||hold==="shirt_peek") holdUnder=shirtBag(dir,hold==="shirt_peek",glow);
+  else if(hold==="bag"){
+    const usedLimb=swing&&!push&&!(front)&&(cyc||gn==="sneak"||gn==="crouch")&&HP.R;
+    const sd=usedLimb?(side?(dir>0?"R":"L"):"R"):bagSide(push?"left":(gn==="air"&&swing?"up":arm));
+    if(sd==="hug") holdUnder=snackBag(150,262,1,0,glow);
+    else {
+      const h=usedLimb?HP[sd]:((HANDS[gn==="air"&&swing?"up":arm]||HANDS.down)[sd]||HANDS.down.L);
+      const sw=cyc?(gn==="run"?22:14)*Math.sin(TAU*(p-.12))*(side?dir:1):3*Math.sin(TAU*p);
+      holdHand=bagInHand(h,sw,glow);
+    }
+  }
   // ---- หัว ----
   const t=Math.max(-1,Math.min(1,turn)), fx=_f1(20*t);
   const hairBack=Hh.back?`<path d="${Hh.back}" fill="${HAIR}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
@@ -362,13 +422,13 @@ function kidMotion(o){
    ${pocket&&!back?`<path d="M122 290 Q150 298 178 290 L176 306 Q150 312 124 306Z" fill="${HOODD}" stroke="${INK}" stroke-width="4"/>`:""}
    ${strings&&!back?`<g transform="rotate(${_f1(str)} 138 236)"><path d="M138 236 L136 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(${_f1(str*.8)} 162 236)"><path d="M162 236 L164 262" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}`;
   const neck=mannequin?`<path d="M134 196 V246 Q150 252 166 246 V196Z" fill="${SKIN}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`:"";
-  const headG=`<g transform="translate(0 ${_f1(hy+(mannequin?-16:0))}) rotate(${_f1(hr)} 150 230)">${ahoge(ah)?`<g transform="rotate(${_f1(ahr)} 150 50)">${ahoge(ah)}</g>`:""}${head}${hatS}</g>`;
+  const headG=`<g transform="translate(0 ${_f1(hy+(mannequin?-16:0))}) rotate(${_f1(hr+htilt)} 150 230)">${ahoge(ah)?`<g transform="rotate(${_f1(ahr)} 150 50)">${ahoge(ah)}</g>`:""}${head}${hatS}</g>`;
   const shadowRx=_f1(66*(1-.35*air)*(gn==="crouch"?1.08:1));
   const out=`<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="rotate(${tilt} 150 220)">
    <ellipse cx="150" cy="344" rx="${shadowRx}" ry="8" fill="#0002"/>
    ${dust}${legsSvg}
    <g transform="translate(0 ${_f1(by+low)}) rotate(${_f1(lean)} 150 318) translate(150 318) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-150 -318)">
-   <g transform="translate(0 ${_f1(hy*.5)})">${hairBack}</g>${armsBack}${body}${front?"":armsSvg}${neck}${headG}${front?armsSvg:""}${push?pushArm(push):""}${extra}</g></g></svg>`;
+   <g transform="translate(0 ${_f1(hy*.5)})">${hairBack}</g>${armsBack}${body}${holdUnder}${front?"":armsSvg+holdHand}${neck}${headG}${front?armsSvg+holdHand:""}${push?pushArm(push):""}${extra}</g></g></svg>`;
   [SKIN,HAIR,HOOD,HOODD,ARMC,MANQ]=saved;
   if(silhouette) return silWrap(out,SKINS[skin]||skin);
   return out;
@@ -378,7 +438,10 @@ function kidMotion(o){
 // build.py เลือกฟังก์ชันวาดจาก "kind" ใน cast (ไม่ใส่ = kid) · ทุกตัวรับ {gait, phase, dir, ...} ชุดเดียวกับ kid() และใช้ viewBox เดียวกัน
 // (กล่อง w × w*400/260, เท้าแตะพื้นที่ y 342 ของ viewBox) จึงวาง/เดิน/วิ่ง/กระโดดด้วย key เดิมใน story.json ได้ทันที
 // monkey = ลิงสี่ขา (มองด้านข้าง หันตาม dir): idle = นั่งยองๆ หางแกว่ง · walk/run = ควบสี่ขา ตัวโยก+หางสะบัด · air = กระโจน ขาเหยียด
-//   options: fur (สีขน hex, ค่าเริ่ม "#A8784A"), face ("#F2C9A0"), eye "norm"|"angry"|"shock", mo "smile"|"grin" (แยกเขี้ยว)|"o", extra
+//   options: fur (สีขน hex, ค่าเริ่ม "#A8784A"), face ("#F2C9A0"), eye "norm"|"angry"|"shock"|"wary"(ตาเล็กระแวง+คิ้วกังวล)|"big"(ตาโตใส)|"blink",
+//            mo "smile"|"o"|"grin" (ยิ้มยิงฟันแบบกลัว/ยอม fear grimace: ปากกว้างดึงมุมไปหลัง ฟันขาวกัดกันแถวเดียว ไม่มีเขี้ยว + คิ้วกังวล + ตัวหด), extra
+//            (2026-12-07 EP008) turn: -1..1 จอ (ตรงข้ามทิศ = หันหัวมองข้างหลัง) · gaze: องศาบนจอ (0 ขวา, 90 ลง, -90 ขึ้น, 180 ซ้าย) หันหัวมองจุดนั้น
+//            htilt: องศา เอียงหัว (งงๆ) · young: true = ลูกลิง หัวโต ตาโตใส · cower: true = ตัวหด (grin ใส่ให้เอง)
 function monkey(o={}){
   const fur=o.fur||"#A8784A", fd=shade(fur,.8), face=o.face||"#F2C9A0", I=INK, TAU=Math.PI*2;
   const gn=GAIT[o.gait]?o.gait:"idle", g=GAIT[gn], cyc=g.S>0, d=o.dir<0?-1:1;
@@ -411,11 +474,18 @@ function monkey(o={}){
   const tx=sit?84:80, ty=(sit?310:280)+by;
   const tl=`<path d="M${tx} ${_f1(ty)} Q${_f1(tx-50)} ${_f1(ty-10-tail)} ${_f1(tx-40+tail*.6)} ${_f1(ty-70)} Q${_f1(tx-30+tail)} ${_f1(ty-100)} ${_f1(tx-8+tail*.8)} ${_f1(ty-86)}" fill="none" stroke="${I}" stroke-width="16" stroke-linecap="round"/>`
     +`<path d="M${tx} ${_f1(ty)} Q${_f1(tx-50)} ${_f1(ty-10-tail)} ${_f1(tx-40+tail*.6)} ${_f1(ty-70)} Q${_f1(tx-30+tail)} ${_f1(ty-100)} ${_f1(tx-8+tail*.8)} ${_f1(ty-86)}" fill="none" stroke="${fur}" stroke-width="7" stroke-linecap="round"/>`;
-  const hx=sit?170:228, hY=(sit?212:240)+by+hy, eye=o.eye||"norm", mo=o.mo||"smile";
-  const ey=(x)=>eye==="shock"?`<circle cx="${x}" cy="${_f1(hY-6)}" r="9" fill="#fff" stroke="${I}" stroke-width="4"/><circle cx="${x}" cy="${_f1(hY-6)}" r="3.5" fill="${I}"/>`
+  const hx=sit?170:228, hY=(sit?212:240)+by+hy, mo=o.mo||"smile", eye=o.eye||(o.young?"big":"norm");
+  const ey=(x)=>eye==="blink"?`<path d="M${x-7} ${_f1(hY-7)} Q${x} ${_f1(hY-1)} ${x+7} ${_f1(hY-7)}" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`
+    :eye==="wary"?`<ellipse cx="${x+2}" cy="${_f1(hY-5)}" rx="4.5" ry="5.5" fill="${I}"/><circle cx="${x+3}" cy="${_f1(hY-7)}" r="1.6" fill="#fff"/>`
+    :eye==="big"?`<circle cx="${x}" cy="${_f1(hY-6)}" r="10.5" fill="${I}"/><circle cx="${x+3.5}" cy="${_f1(hY-10)}" r="3.8" fill="#fff"/><circle cx="${x-3.5}" cy="${_f1(hY-2)}" r="1.8" fill="#fff"/>`
+    :eye==="shock"?`<circle cx="${x}" cy="${_f1(hY-6)}" r="9" fill="#fff" stroke="${I}" stroke-width="4"/><circle cx="${x}" cy="${_f1(hY-6)}" r="3.5" fill="${I}"/>`
     :`<ellipse cx="${x}" cy="${_f1(hY-6)}" rx="6" ry="8" fill="${I}"/><circle cx="${x+2}" cy="${_f1(hY-9)}" r="2.2" fill="#fff"/>`;
-  const brow=eye==="angry"?`<path d="M${hx-22} ${_f1(hY-24)} L${hx-4} ${_f1(hY-16)} M${hx+26} ${_f1(hY-24)} L${hx+8} ${_f1(hY-16)}" stroke="${I}" stroke-width="6" stroke-linecap="round"/>`:"";
-  const mouth=mo==="grin"?`<path d="M${hx-8} ${_f1(hY+18)} Q${hx+8} ${_f1(hY+34)} ${hx+24} ${_f1(hY+16)}Z" fill="${I}"/><path d="M${hx-2} ${_f1(hY+19)} l4 8 l4 -7 M${hx+12} ${_f1(hY+21)} l4 7 l3 -8" fill="#fff" stroke="#fff" stroke-width="2"/>`
+  const worry=(mo==="grin"||eye==="wary")&&eye!=="angry";
+  const brow=eye==="angry"?`<path d="M${hx-22} ${_f1(hY-24)} L${hx-4} ${_f1(hY-16)} M${hx+26} ${_f1(hY-24)} L${hx+8} ${_f1(hY-16)}" stroke="${I}" stroke-width="6" stroke-linecap="round"/>`
+    :worry?`<path d="M${hx-19} ${_f1(hY-19)} L${hx-3} ${_f1(hY-26)} M${hx+14} ${_f1(hY-27)} L${hx+29} ${_f1(hY-19)}" stroke="${I}" stroke-width="5" stroke-linecap="round"/>`:"";
+  const mouth=mo==="grin"?`<path d="M${hx-14} ${_f1(hY+19)} L${hx+29} ${_f1(hY+14)} Q${hx+32} ${_f1(hY+22)} ${hx+28} ${_f1(hY+27)} L${hx-11} ${_f1(hY+28)} Q${hx-16} ${_f1(hY+25)} ${hx-14} ${_f1(hY+19)}Z" fill="#fff" stroke="${I}" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M${hx-12} ${_f1(hY+23.5)} L${hx+29} ${_f1(hY+21)} M${hx-3} ${_f1(hY+18)} V${_f1(hY+28)} M${hx+7} ${_f1(hY+17)} V${_f1(hY+28)} M${hx+17} ${_f1(hY+16)} V${_f1(hY+28)}" fill="none" stroke="${I}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M${hx+40} ${_f1(hY-30)} q8 14 0 20 q-8 -6 0 -20Z" fill="#9ED8FF" stroke="${I}" stroke-width="3"/>`
     :mo==="o"?`<ellipse cx="${hx+10}" cy="${_f1(hY+22)}" rx="7" ry="8" fill="${I}"/>`:`<path d="M${hx} ${_f1(hY+20)} Q${hx+10} ${_f1(hY+27)} ${hx+20} ${_f1(hY+19)}" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
   const head=`<circle cx="${hx-30}" cy="${_f1(hY-14)}" r="15" fill="${face}" stroke="${I}" stroke-width="5"/>
     <circle cx="${hx}" cy="${_f1(hY)}" r="44" fill="${fur}" stroke="${I}" stroke-width="7"/>
@@ -423,7 +493,21 @@ function monkey(o={}){
     ${ey(hx-6)}${ey(hx+18)}${brow}<ellipse cx="${hx+8}" cy="${_f1(hY+8)}" rx="7" ry="4" fill="${shade(face,.7)}"/>${mouth}
     <path d="M${hx-34} ${_f1(hY-38)} q10 -14 22 -4 q8 -14 20 -2" fill="none" stroke="${fd}" stroke-width="6" stroke-linecap="round"/>`;
   const rx=_f1(70*(1-(cyc&&gn==="run"?Math.max(0,-by/10-.5):0)*.5));
-  const inner=`<ellipse cx="150" cy="344" rx="${rx}" ry="8" fill="#0002"/>${far}${tl}<g transform="rotate(${_f1(-pitch)} 150 ${bodyY})">${body}${head}</g>${near}${o.extra||""}`;
+  // หัว: มองตามจุด (gaze) / หันกลับหลัง (turn ตรงข้ามทิศ) / เอียงหัว (htilt) / ตัวหด (cower) / ลูกลิงหัวโต (young)
+  let hT="";
+  const cower=o.cower||(mo==="grin"&&!cyc);
+  if(o.gaze!==undefined||o.turn||o.htilt||cower||o.young){
+    let back=false, rot=0;
+    if(o.gaze!==undefined){let a=d>0?o.gaze:180-o.gaze; a=((a%360)+540)%360-180;
+      if(Math.abs(a)<=100) rot=Math.max(-45,Math.min(40,a)); else {back=true; rot=Math.max(-40,Math.min(40,a>0?a-180:a+180));}}
+    else if((o.turn||0)*d<-.3) back=true;
+    rot+=o.htilt||0;
+    const px=hx-22, py=hY+24;
+    hT=(cower?`translate(-6 10) `:"")+(rot?`rotate(${_f1(rot)} ${px} ${_f1(py)}) `:"")+(o.young?`translate(${hx} ${_f1(hY)}) scale(1.2) translate(${-hx} ${_f1(-hY)}) `:"")+(back?`translate(${2*hx} 0) scale(-1 1)`:"");
+  }
+  const headS=hT?`<g transform="${hT.trim()}">${head}</g>`:head;
+  const bodyS=cower&&sit?`<g transform="translate(0 344) scale(1.04 .93) translate(0 -344)">${body}</g>`:body;
+  const inner=`<ellipse cx="150" cy="344" rx="${rx}" ry="8" fill="#0002"/>${far}${tl}<g transform="rotate(${_f1(-pitch)} 150 ${bodyY})">${bodyS}${headS}</g>${near}${o.extra||""}`;
   return `<svg viewBox="20 -40 260 400" style="overflow:visible"><g transform="translate(${d<0?300:0} 0) scale(${d} 1)">${inner}</g></svg>`;
 }
 const ACTORS={kid, monkey};

@@ -73,16 +73,37 @@ story.json (ย่อ):
   "kind" ใน cast = ตัววาดอื่นจาก ACTORS ใน kid.js: "monkey" (ลิงสี่ขา ควบ/นั่ง/กระโจน รับ gait/face/to/hop เหมือนกัน)
      เช่น "cast": {"M": {"kind":"monkey","eye":"angry","mo":"grin"}} — ลิงอยู่ครึ่งล่างของกล่อง (w 300 ≈ ตัวยาว 260px)
   ฉากเลื่อน (กล้องตามตัวละคร): "track": 300 ใน scene (px/วิ ของพื้น; ลบ = ไปทางซ้าย) หรือที่บรรทัด (เปลี่ยนความเร็วกลางฉาก เร่ง/ผ่อน 0.5 วิ)
-     ใช้ได้กับฉากที่มีใน PAR (scenes.js): "soi_side" (ซอยกลางคืนด้านข้าง 4 ชั้น parallax) — ตัวละครเดิน/วิ่งอยู่กับที่ ฉากไหลผ่าน
+     ใช้ได้กับฉากที่มีใน PAR (scenes.js): "soi_side" (ซอยกลางคืนด้านข้าง 4 ชั้น parallax), "market_side" (ตลาดบ่าย ดูด้านล่าง) — ตัวละครเดิน/วิ่งอยู่กับที่ ฉากไหลผ่าน
      แนะนำ: เดิน 150–300, วิ่ง 600–750 · ≥ 350 = มีเส้นความเร็ว + กล้องโยกตามจังหวะวิ่งอัตโนมัติ
      เว้นที่ด้านหน้าทิศวิ่ง (lead room): วิ่งไปขวา -> วางตัวเอก x≈200–260 (w 380) ตัวไล่ x -150..20
      เท้าบนพื้นฉากด้านข้าง y 1400: top = 1400 − 1.47·w (w 380 -> y 842, w 430 -> y 768)
   กล้อง: "cam": {"z":1.3,"x":470,"y":1130,"dur":.5,"ease":"power2.out","delay":0,"from":{"z":1,"x":540,"y":960}}
      ใน scene (เริ่มฉาก) หรือที่บรรทัด (ต่อจากค่าล่าสุด) -> ซูม/แพนให้จุด (x,y) อยู่กลางจอ (ช็อตกว้าง->ใกล้) แทน "push"
   เปลี่ยนช็อต: "trans": "whip" (แพนเร็ว+เบลอ ไปซ้าย) | "whip_right" | "punch" (ซูมกระแทกเข้า) | "fade" (ซ้อนจาง 0.35 วิ) ใน scene
-  พร็อพ: "props": [{"p":"bin","x":230,"y":1010,"w":290,"front":true}] (PROPS ใน scenes.js: bin, crates, pole)
+  พร็อพ: "props": [{"p":"bin","x":230,"y":1010,"w":290,"front":true}] (PROPS ใน scenes.js: bin, crates, pole, fruit_stall, umbrella, snack_bag)
      front = ทับตัวละคร (หลบหลังของ) · "scroll": true = เลื่อนไปกับพื้นในฉาก track · "flip": true
   shake: ใช้เฉพาะจุดกระแทกจริง (ไฟดับ ตุ้งแช่) — ความตกใจอื่นใช้ react jump / look / gait แทน
+  ของใหม่ EP008 (2026-12-07):
+   ฉากเลื่อน "market_side" = ตลาดลพบุรีบ่าย 4 ชั้น (พระปรางค์สามยอดไกล f .1 · ตึกแถว f .45 · แผงผ้าใบ+โต๊ะผลไม้/ขนม f 1 · ตะกร้าฉากหน้า f 1.5)
+     ไม่มี track = ภาพนิ่ง · เท้าบนพื้น y 1400 เหมือน soi_side · หลังคาผ้าใบต่อเนื่องตลอดแนว ขอบบน y 900 (ROOF) ลิงนั่ง/วิ่งบนหลังคาได้
+     วางลิง: top = ROOF/พื้น − 1.469·w -> บนหลังคา w 200 -> y 606, w 230 -> y 562 · บนพื้น w 220 -> y 1077, w 170 (ลูกลิง) -> y 1150
+     ลงจากหลังคา: "act":{"M":{"to":{"y":1077},"hop":70,"dur":.55}} (ทั้งฝูงพร้อมกัน; ลิงจะเป็นท่ากระโจนระหว่างลอย)
+   พร็อพใหม่: "fruit_stall" (แผงผลไม้เดี่ยว หลังคาส้มขาว y_หลังคา = y + 0.04·w; วางพื้น: y = 1400 − 1.107·w; front:true = ลอด/หลบหลังโต๊ะ)
+     "umbrella" (ร่มตลาดใหญ่หันหน้าเข้ากล้อง ฐานตะกร้า; วางพื้น: y = 1400 − 1.654·w; front:true = มุดหลังร่ม — วางตัวละครให้หน้าอยู่ข้างเสาร่ม ไม่ใช่หลังเสา)
+     "snack_bag" (ถุงขนมมีประกาย ตัวเดียวกับที่ตัวละครถือ)
+   "hold": "bag" | "shirt" | "shirt_peek" (ใน char / act / pose) -> ถือถุงขนมใส (แกว่งตามก้าว) / ยัดในเสื้อท้องป่อง / ท้องป่อง+ชายถุงโผล่
+     "glow": true = ถุงมีประกาย · ค้างจนกว่า act ถัดไปเปลี่ยน ("hold": "" = ไม่ถือ) · มือที่ถือขึ้นกับ "arm" ใน pose:
+     down/เดิน/วิ่ง = มือฝั่งใกล้กล้อง · "raise" = ชูถุงมือขวา · "raise_l" = ชูมือซ้าย · "point" = ชี้/โบกมือขวา ถุงอยู่มือซ้าย · "belly" = กอดถุงหน้าท้อง
+   "watch": "N" (who หรือ id ในฉากเดียวกัน; ใน char หรือ act; "watch": null = เลิก) -> หันหัวตามถุงของเป้าหมายตลอดเวลา (วัดตำแหน่งถุงจริงบนจอ
+     รวมกล้อง/ฉากเลื่อน/การเดิน ทีละ 1/15 วิ) — ลิงหันหัวขึ้นลง/หันกลับหลังได้ · คนจะหันซ้ายขวา · ไม่มีถุง = มองกลางตัวเป้า
+   "react": "tilt" -> เอียงหัวงงๆ (ค่อยๆ เอียงใน 0.3 วิ ค้างจน act ถัดไป)
+   "scatter": true | {"keep": ["M3"]} ใน act ของฝูง (who เดียวกัน) -> แยกย้ายวิ่งออกนอกเฟรมคนละทิศ (สลับซ้าย/ขวาตามลำดับในฝูง,
+     ทุกตัวที่ 3 กระโจนออก, ออกตัวเหลื่อม 0.12 วิ) · keep = id ที่ไม่ไป (สั่ง act แยกด้วย id เช่น "M3":{"look":"around"})
+   "scroll": true ใน char ของฉากที่มี track -> ตัวละครอยู่กับที่บนพื้น/หลังคา เลื่อนไปกับฉาก (เช่นลิงนั่งบนหลังคาแผงขณะ N เดินผ่าน)
+     ห้ามใช้กับตัวที่เดิน/วิ่งตาม (ตัวที่วิ่งตามไม่ต้องใส่ — วิ่งอยู่กับที่แบบเดิม)
+   ลิง (cast kind "monkey") เพิ่ม: mo "grin" = ยิ้มยิงฟันแบบกลัว/ยอม (ปากกว้าง ฟันกัดกัน คิ้วกังวล เหงื่อ ตัวหด — ไม่ใช่ขู่)
+     eye "wary" (ตาเล็กระแวง) | "big" (ตาโตใส) · "young": true = ลูกลิงหัวโตตาโต · กะพริบตาเองเมื่อ motion
+     ตัวอย่าง cast: "M": {"kind":"monkey","eye":"wary","mo":"grin"}, "B": {"kind":"monkey","young":true}
   ข้อจำกัด: ตัวละครที่ peek/lying/behind_glass ยังเป็นแบบเดิม (ไม่เคลื่อนไหว) · ทุกท่าเป็นเฟรมที่วาดล่วงหน้า 16 จังหวะ/รอบ
 """
 import json, os, re, shutil, sys, html
@@ -168,7 +189,22 @@ def peek_html(cid, c, opts, blink=True):
 # ---------- การเคลื่อนไหว (motion) — เพิ่ม 2026-12-07 ดูสคีมาใน docstring หัวข้อ "อนิเมชัน" ----------
 MOTION = {"used": False, "whip": False}
 FACE = {"right": 1, "left": -1, "front": 0, "back": 0}
-MKEYS = {"gait", "face", "to", "by", "exit", "look", "react", "kind", "pant", "speed", "id", "hop"}
+MKEYS = {"gait", "face", "to", "by", "exit", "look", "react", "kind", "pant", "speed", "id", "hop", "hold", "glow", "watch", "scatter", "scroll"}
+SCN = {"ids": {}}  # ตัวละครในฉากปัจจุบัน: who/id -> cid (ใช้กับ "watch")
+def scatter_fix(c, A):
+    """"scatter" (แยกย้าย): แปลง act ของฝูงเป็น exit คนละทิศต่อตัว — สลับซ้าย/ขวาตามลำดับในฝูง, ทุกตัวที่ 3 กระโจนออก (hop),
+    ออกตัวเหลื่อมกัน 0.12 วิ/ตัว · {"keep": ["M1"]} = ตัวที่ไม่แยกย้าย (ยืนอยู่ ใช้ act ด้วย id สั่งหันมองแทน)"""
+    sc = A.get("scatter")
+    if not sc: return A
+    B = {k: v for k, v in A.items() if k != "scatter"}
+    keep = sc.get("keep", []) if isinstance(sc, dict) else []
+    if c.get("id") in keep: return B
+    gi = c.get("_gi", 0); right = (c.get("x", 330) + c.get("w", 420) / 2) >= 540
+    go_right = right if gi % 2 == 0 else not right
+    B.update({"exit": "right" if go_right else "left", "delay": A.get("delay", 0) + .12 * gi})
+    B.setdefault("gait", "run"); B.setdefault("speed", 1 + .12 * (gi % 3))
+    if gi % 3 == 2: B.setdefault("hop", 170)
+    return B
 def fx(v): return round(float(v), 3)
 def acts_for(c, i, j1):
     """act ระดับบรรทัดที่อ้างถึงตัวละครนี้ (ด้วย "id" หรือ "who") ในบรรทัด i..j1-1"""
@@ -184,16 +220,19 @@ def motion_char(cid, c, opts, i, j1, a, b, track):
     MOTION["used"] = True
     x0, y0, w0 = c.get("x", 330), c.get("y", 700), c.get("w", 420); h0 = w0 * 400 / 260
     still = bool(opts.get("mannequin") or opts.get("silhouette"))
+    for hk in ("hold", "glow"):
+        if c.get(hk): opts[hk] = c[hk]
     first = {k: v for k, v in c.items() if k in MKEYS | {"pose", "dur", "delay", "ease", "stop"} and k != "pose"}
     cur = [x0, y0, w0]
     if c.get("enter") in ("left", "right"):  # เดินเข้าจากนอกเฟรม
         cur = [-w0 - 40 if c["enter"] == "left" else 1120, y0, w0]; first.setdefault("to", {"x": x0, "y": y0})
         J.append(f'tl.set("#{cid}",{{x:{fx(cur[0] - x0)},y:0,scale:1,transformOrigin:"0px 0px"}},{a:.3f});')
     acts = [(a if not first.get("delay") else T[i] + first["delay"], first, i)]
-    acts += [(T[j] + A.get("delay", 0), A, j) for j, A in acts_for(c, i, j1)]
+    acts += [(T[j] + A.get("delay", 0), A, j) for j, A in ((j, scatter_fix(c, A)) for j, A in acts_for(c, i, j1))]
     acts.sort(key=lambda z: z[0])
     changes, over = [], []
     d_now = FACE.get(c.get("face"), 0); g_now = c.get("gait", "idle"); rot = 0
+    if c.get("watch"): first["watch"] = c["watch"]
     for k, (ta, A, j) in enumerate(acts):
         nxt = acts[k + 1][0] if k + 1 < len(acts) else b
         ch = {}
@@ -202,6 +241,9 @@ def motion_char(cid, c, opts, i, j1, a, b, track):
         if "speed" in A: ch["sp"] = A["speed"]
         if "pant" in A: ch["pant"] = bool(A["pant"])
         if "pose" in A and k: ch["pose"] = A["pose"]
+        for hk in ("hold", "glow"):  # ของถือ: ส่งต่อให้ kid() เหมือน pose (ค้างจนเปลี่ยน; "hold": "" = ปล่อยมือ)
+            if hk in A and k: ch["pose"] = {**ch.get("pose", {}), hk: A[hk]}
+        if "watch" in A: ch["watch"] = SCN["ids"].get(A["watch"]) if A["watch"] else None
         tgt = None
         if "to" in A: tgt = [A["to"].get("x", cur[0]), A["to"].get("y", cur[1]), A["to"].get("w", cur[2])]
         if "by" in A: tgt = [cur[0] + A["by"].get("x", 0), cur[1] + A["by"].get("y", 0), cur[2] * A["by"].get("scale", 1)]
@@ -246,13 +288,15 @@ def motion_char(cid, c, opts, i, j1, a, b, track):
             J.append(f'tl.fromTo("#{cid}r",{{rotation:{rot},x:{fx((1 if rot > 0 else -1) * .25 * w0)}}},{{rotation:0,x:0,duration:.4,ease:"back.out(1.6)",transformOrigin:"50% 96%",immediateRender:false}},{ta:.3f});')
             rot = 0
         if r == "pant": ch["pant"] = True
+        if r == "tilt": ch["tilt"] = True
+        elif k: ch["tilt"] = False
         g_now = ch.get("gait", g_now)
         changes.append((ta, ch))
     # ---- ตัดเป็นช่วงท่า (segment) ----
     changes.sort(key=lambda z: z[0])
     bounds = sorted({a, b} | {t for t, _ in changes if a < t < b} | {t for o in over for t in o[:2] if a < t < b})
     base = {"gait": c.get("gait", "idle"), "dir": FACE.get(c.get("face"), 0), "back": c.get("face") == "back", "turn": None,
-            "pose": {}, "sp": c.get("speed", 1), "pant": bool(c.get("pant")), "look": False}
+            "pose": {}, "sp": c.get("speed", 1), "pant": bool(c.get("pant")), "look": False, "tilt": False, "watch": None}
     segs, ci = [], 0
     for n in range(len(bounds) - 1):
         t0, t1 = bounds[n], bounds[n + 1]
@@ -270,6 +314,8 @@ def motion_char(cid, c, opts, i, j1, a, b, track):
         if c.get("kind"): o["kind"] = c["kind"]
         sg = {"t0": fx(t0), "t1": fx(t1), "o": o, "sp": base["sp"]}
         if base["look"]: sg["look"] = 1
+        if base["tilt"]: sg["tilt"] = 1
+        if base["watch"] and g != "air": sg["watch"] = base["watch"]
         if still and g == "idle": sg["still"] = 1
         if not c.get("blink", True) or still: sg["nb"] = 1
         segs.append(sg)
@@ -318,10 +364,16 @@ for k, (i, sc) in enumerate(scenes):
               f'style="left:{pr.get("x", 400)}px;top:{pr.get("y", 1100)}px;width:{pr.get("w", 220)}px{";transform:scaleX(-1)" if pr.get("flip") else ""}"></div>')
         if pr.get("front"): props_f += ph
         else: props_b += ph
+    SCN["ids"] = {}; _gn = {}
+    for j, c in enumerate(sc.get("chars", [])):
+        SCN["ids"].setdefault(c.get("who", "N"), f"#{sid}c{j}")
+        if c.get("id"): SCN["ids"][c["id"]] = f"#{sid}c{j}"
     for j, c in enumerate(sc.get("chars", [])):
         if is_anim(c, i, j1, sc):
+            c = {**c, "_gi": _gn.get(c.get("who", "N"), 0)}; _gn[c.get("who", "N")] = c["_gi"] + 1
             opts = dict(CAST.get(c.get("who", "N"), {})); opts.update(c.get("pose", {}))
-            cid = f"{sid}c{j}"; figs += motion_char(cid, c, opts, i, j1, a, b, bool(TRK))
+            cid = f"{sid}c{j}"; mh = motion_char(cid, c, opts, i, j1, a, b, bool(TRK))
+            figs += f'<div class="pl" data-pf="1">{mh}</div>' if c.get("scroll") and TRK else mh
             if c.get("enter") == "fade":
                 J.append(f'tl.fromTo("#{cid}",{{opacity:0}},{{opacity:1,duration:.7,ease:"power1.in",immediateRender:false}},{max(a, T[i]):.3f});')
             continue
@@ -513,10 +565,11 @@ MCSS = """.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.w
 MJS = """
 // ---- motion runtime (build.py) ----
 const ACTOR=o=>((typeof ACTORS!=="undefined"&&o.kind&&ACTORS[o.kind])||kid)(o);
-const MFPS=30, MPH=16; let _mN=0;
+const MFPS=30, MPH=16; let _mN=0; const _mW=[];
 function motion(sel,segs){
   const box=document.querySelector(sel+"w"), fr=new Map(); let last=-1, ph=0, turnPrev=null, tT=0;
   const get=o=>{const k=JSON.stringify(o); if(!fr.has(k)){const d=document.createElement("div");d.className="k";d.innerHTML=ACTOR(o);box.appendChild(d);fr.set(k,fr.size);} return fr.get(k);};
+  const W=segs.some(s=>s.watch), plan=[];
   segs.forEach((s,n)=>{
     const g=GAIT[s.o.gait]||GAIT.idle, P=g.P/(s.sp||1), cyc=g.S>0, side=!!s.o.dir;
     const baseTurn=s.o.turn!==undefined?s.o.turn:(cyc&&side?s.o.dir*.55:0);
@@ -530,12 +583,39 @@ function motion(sel,segs){
       const o={...s.o, phase:p, turn:tu};
       if(!s.nb&&!cyc&&s.o.gait!=="air"&&["norm","up","side","shock","sad","worry",undefined].includes(s.o.eye)&&((t+1.3)%2.9)<.12){o.eye="blink"; if(o.lamp===true)o.lamp="lens";}
       if(o.back) delete o.turn;
+      if(s.tilt) o.htilt=Math.round(Math.min(1,dt/.3)*(o.kind==="monkey"?6:4))*3; // เอียงหัวงงๆ ค่อยๆ เอียงใน 0.3 วิ
+      if(W){plan.push([t,o,s.watch||null]);continue;}
       const idx=get(o); if(idx!==last){tl.set(box,{attr:{"data-f":idx}},t);last=idx;}
     }
     ph+=(s.t1-s.t0)/P; turnPrev=baseTurn; if(segs[n+1]&&segs[n+1].look)turnPrev=0;
   });
+  if(W){_mW.push({sel,box,get,plan});return;}
   if(!box.hasAttribute("data-f"))box.setAttribute("data-f",0);
   _mN=Math.max(_mN,fr.size);
+}
+// "watch": หันหัวตามเป้า (ถุง .kbag ในเฟรมที่เห็นอยู่ของเป้า หรือกลางตัวเป้า) — เลื่อน timeline ไปทีละ 1/15 วิ วัดตำแหน่งจริงบนจอ
+// (รวมกล้อง/ฉากเลื่อน/การเดิน) แล้วสร้างเฟรมหัวหันตามมุม (ปัดทีละ 10°) — ทำครั้งเดียวตอนโหลดหน้า ผลเหมือนเดิมทุกครั้ง
+function motionWatch(){
+  if(!_mW.length) return;
+  motionCss();
+  const Q=t=>Math.round(t*15)/15, need=new Map();
+  _mW.forEach(w=>w.plan.forEach(p=>{if(p[2]){const q=Q(p[0]);if(!need.has(q))need.set(q,new Set());need.get(q).add(w);}}));
+  const tc=(tsel)=>{const ch=document.querySelector(tsel), bx=document.querySelector(tsel+"w");
+    const fr=bx&&bx.children[+(bx.getAttribute("data-f")||0)], bag=fr&&fr.querySelector(".kbag");
+    const r=(bag||ch).getBoundingClientRect(); return bag?[r.x+r.width/2,r.y+r.height/2]:[r.x+r.width/2,r.y+r.height*.8];};
+  [...need.keys()].sort((a,b)=>a-b).forEach(q=>{ tl.seek(q,false);
+    need.get(q).forEach(w=>{ const p=w.plan.find(p=>p[2]&&Q(p[0])===q), o=p[1], r=document.querySelector(w.sel).getBoundingClientRect();
+      const sit=!(GAIT[o.gait]&&GAIT[o.gait].S>0)&&o.gait!=="air", d=o.dir<0?-1:1;
+      let fx=o.kind==="monkey"?((sit?170:228)-20)/260:.5, fy=o.kind==="monkey"?((sit?212:240)+40)/400:.45; if(o.kind==="monkey"&&d<0)fx=1-fx;
+      const [tx,ty]=tc(p[2]), a=Math.atan2(ty-(r.y+r.height*fy), tx-(r.x+r.width*fx))*180/Math.PI;
+      (w.ang||(w.ang=new Map())).set(q,Math.round(a/10)*10); }); });
+  tl.seek(0,false);
+  _mW.forEach(w=>{let last=-1;
+    w.plan.forEach(([t,o,ws])=>{ if(ws&&w.ang&&w.ang.has(Q(t))){const a=w.ang.get(Q(t));
+        if(o.kind==="monkey"){o.gaze=a; delete o.turn;} else {o.turn=Math.round(Math.cos(a*Math.PI/180)*4)/4;}}
+      const idx=w.get(o); if(idx!==last){tl.set(w.box,{attr:{"data-f":idx}},t);last=idx;} });
+    if(!w.box.hasAttribute("data-f"))w.box.setAttribute("data-f",0);
+    _mN=Math.max(_mN,w.box.children.length); });
 }
 function motionCss(){let c="";for(let i=0;i<_mN;i++)c+=`.wk[data-f="${i}"]>.k:nth-child(${i+1}){display:block}`;const st=document.createElement("style");st.textContent=c;document.head.appendChild(st);}
 function parBuild(e,front){
@@ -559,7 +639,7 @@ document.querySelectorAll("[data-prop]").forEach(e=>{const P=PROPS[e.dataset.pro
 """
 if MOTION["used"]:
     CSS += MCSS
-    J.append("motionCss();")
+    J.append("motionWatch();motionCss();")
 page = f"""<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
 <!-- สร้างโดย tools/story/build.py จาก story.json — แก้ที่ story.json แทน -->
 <script src="assets/lib/gsap.min.js"></script><script src="assets/lib/kid.js"></script><script src="assets/lib/scenes.js"></script>

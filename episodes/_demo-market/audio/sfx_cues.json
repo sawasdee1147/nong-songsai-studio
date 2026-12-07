@@ -1,0 +1,42 @@
+[
+ {
+  "sfx": "tick",
+  "at": 0,
+  "gain_db": -20
+ },
+ {
+  "sfx": "whoosh",
+  "at": 2.456,
+  "gain_db": -26
+ },
+ {
+  "sfx": "thud",
+  "at": 3.306,
+  "gain_db": -16
+ },
+ {
+  "sfx": "whoosh",
+  "at": 4.859,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 4.889,
+  "gain_db": -18
+ },
+ {
+  "sfx": "whoosh",
+  "at": 11.084,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 15.892,
+  "gain_db": -26
+ },
+ {
+  "sfx": "whoosh",
+  "at": 15.922,
+  "gain_db": -18
+ }
+]

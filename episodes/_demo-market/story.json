@@ -1,0 +1,69 @@
+{
+ "mood": "warm",
+ "motion": true,
+ "cast": {
+  "M": {"kind": "monkey", "eye": "wary", "mo": "grin"},
+  "B": {"kind": "monkey", "young": true, "mo": "smile"}
+ },
+ "lines": [
+  {"cap": "ลิงตัวนั้น ยิ้มให้คุณทำไม?", "silent": 2.4, "clock": {"t": "15:35", "s": "ตลาดลพบุรี (สมมติ)"},
+   "scene": {"bg": "market_side", "track": 160,
+     "cam": {"from": {"z": 1.45, "x": 680, "y": 720}, "z": 1.0, "x": 540, "y": 960, "dur": 1.6, "delay": 0.5},
+     "chars": [
+       {"who": "M", "id": "M1", "x": 560, "y": 562, "w": 230, "face": "left", "scroll": true, "watch": "N"},
+       {"who": "N", "x": 200, "y": 842, "w": 380, "gait": "walk", "face": "right", "hold": "bag", "pose": {"mo": "smile"}}
+     ]}},
+  {"cap": "ลิงสิบตัว กระโดดลงมา!", "silent": 2.2,
+   "scene": {"bg": "market_side", "trans": "punch", "push": 1.04,
+     "chars": [
+       {"who": "N", "x": 20, "y": 842, "w": 380, "face": "right", "hold": "bag",
+        "pose": {"arm": "belly", "eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig"}},
+       {"who": "M", "x": 420, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 560, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 700, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 840, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}}
+     ]},
+   "act": {"M": {"to": {"y": 1077}, "hop": 70, "dur": 0.55, "delay": 0.15, "face": "left"},
+           "N": {"react": "jump", "delay": 0.5}},
+   "sfx": [["thud", 0.7, -16]]},
+  {"cap": "*วิ่ง!!*", "silent": 2.4,
+   "scene": {"bg": "market_side", "track": 680, "trans": "whip",
+     "cam": {"from": {"z": 1.0, "x": 540, "y": 960}, "z": 1.12, "x": 500, "y": 1000, "dur": 0.8},
+     "chars": [
+       {"who": "M", "x": 40, "y": 606, "w": 200, "gait": "run", "face": "right", "watch": "N"},
+       {"who": "M", "x": 330, "y": 606, "w": 200, "gait": "run", "face": "right", "watch": "N"},
+       {"who": "M", "x": -230, "y": 1047, "w": 240, "gait": "run", "face": "right", "watch": "N"},
+       {"who": "M", "x": -40, "y": 1047, "w": 240, "gait": "run", "face": "right", "watch": "N"},
+       {"who": "N", "x": 300, "y": 842, "w": 380, "gait": "run", "face": "right", "hold": "bag", "glow": true,
+        "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig"}}
+     ]}},
+  {"cap": "เดี๋ยวนะ ลิงมองอะไรอยู่?", "silent": 1.6, "track": 0,
+   "act": {"N": {"gait": "idle", "face": "left", "pose": {"arm": "raise", "eye": "side", "brow": "worry", "mo": "flatlow", "ah": "?"}},
+           "M": {"gait": "idle"}}},
+  {"cap": "หัวลิงหันตามถุง!", "silent": 1.6,
+   "act": {"N": {"pose": {"arm": "raise_l"}}}},
+  {"cap": "ยัดถุงเข้าไปในเสื้อ!", "silent": 2.0,
+   "scene": {"bg": "market_side", "trans": "fade", "push": 1.04,
+     "props": [{"p": "snack_bag", "x": 880, "y": 1240, "w": 110},
+               {"p": "umbrella", "x": 250, "y": 560, "w": 520, "front": true}],
+     "chars": [
+       {"who": "M", "x": -20, "y": 1077, "w": 220, "face": "right", "look": "around", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 160, "y": 1077, "w": 220, "face": "right", "look": "around", "pose": {"eye": "norm", "mo": "smile"}},
+       {"who": "M", "id": "M3", "x": 60, "y": 577, "w": 220, "face": "right", "look": "around", "pose": {"eye": "norm", "mo": "smile"}},
+       {"who": "N", "x": 560, "y": 880, "w": 360, "gait": "crouch", "face": "left", "hold": "shirt",
+        "pose": {"arm": "belly", "eye": "side", "brow": "worry", "mo": "o", "ah": "droop"}}
+     ]}},
+  {"cap": "ลิงเริ่มหมดสนใจ แยกย้ายไป!", "silent": 2.4,
+   "act": {"M": {"scatter": {"keep": ["M3"]}}, "M3": {"look": "front", "react": "tilt"},
+           "N": {"gait": "walk", "speed": 0.7, "to": {"x": 700}, "hold": "shirt", "pose": {"eye": "norm", "brow": "norm", "mo": "smile", "ah": "?"}}}},
+  {"cap": "ชายถุงโผล่ ลิงตัวเล็กเอียงหัว", "silent": 2.6,
+   "scene": {"bg": "market_side", "track": 150, "trans": "whip_right",
+     "props": [{"p": "fruit_stall", "x": 600, "y": 780, "w": 560, "scroll": true}],
+     "chars": [
+       {"who": "B", "x": 40, "y": 1150, "w": 170, "gait": "walk", "speed": 0.8, "face": "right", "watch": "N"},
+       {"who": "N", "x": 330, "y": 842, "w": 380, "gait": "walk", "face": "right", "hold": "shirt_peek", "glow": true,
+        "pose": {"arm": "belly", "mo": "smile"}}
+     ]},
+   "act": {"B": {"gait": "idle", "react": "tilt", "delay": 1.0}}}
+ ]
+}

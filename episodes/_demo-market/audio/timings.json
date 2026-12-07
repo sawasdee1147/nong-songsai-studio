@@ -1,0 +1,84 @@
+{
+  "sample_rate": 44100,
+  "tempo": 1.2,
+  "total": 18.642,
+  "gap_range": [
+    0.2,
+    0.22
+  ],
+  "max_line": 3.0,
+  "lines": [
+    {
+      "index": 1,
+      "text": "ลิงตัวนั้น ยิ้มให้คุณทำไม?",
+      "start": 0.0,
+      "end": 2.4,
+      "duration": 2.4,
+      "silent": true
+    },
+    {
+      "index": 2,
+      "text": "ลิงสิบตัว กระโดดลงมา!",
+      "start": 2.606,
+      "end": 4.806,
+      "duration": 2.2,
+      "silent": true,
+      "gap_before": 0.206
+    },
+    {
+      "index": 3,
+      "text": "วิ่ง!!",
+      "start": 5.009,
+      "end": 7.409,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.203
+    },
+    {
+      "index": 4,
+      "text": "เดี๋ยวนะ ลิงมองอะไรอยู่?",
+      "start": 7.622,
+      "end": 9.222,
+      "duration": 1.6,
+      "silent": true,
+      "gap_before": 0.213
+    },
+    {
+      "index": 5,
+      "text": "หัวลิงหันตามถุง!",
+      "start": 9.423,
+      "end": 11.023,
+      "duration": 1.6,
+      "silent": true,
+      "gap_before": 0.201
+    },
+    {
+      "index": 6,
+      "text": "ยัดถุงเข้าไปในเสื้อ!",
+      "start": 11.234,
+      "end": 13.234,
+      "duration": 2.0,
+      "silent": true,
+      "gap_before": 0.211
+    },
+    {
+      "index": 7,
+      "text": "ลิงเริ่มหมดสนใจ แยกย้ายไป!",
+      "start": 13.441,
+      "end": 15.841,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.207
+    },
+    {
+      "index": 8,
+      "text": "ชายถุงโผล่ ลิงตัวเล็กเอียงหัว",
+      "start": 16.042,
+      "end": 18.642,
+      "duration": 2.6,
+      "silent": true,
+      "gap_before": 0.201
+    }
+  ],
+  "too_long": []
+}
