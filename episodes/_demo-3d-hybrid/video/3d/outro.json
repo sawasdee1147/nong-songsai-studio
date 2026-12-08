@@ -1,0 +1,69 @@
+{
+ "bg3d": "cream",
+ "dur": 4.85,
+ "cast": {
+  "N": {},
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "chars": [
+  {
+   "who": "N",
+   "x": 0,
+   "z": 0,
+   "face": "front"
+  }
+ ],
+ "props": [],
+ "cams": [
+  {
+   "t": 0,
+   "shot": "medium",
+   "follow": null,
+   "pos": [
+    0.5,
+    2.1,
+    4.4
+   ],
+   "look": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "t": 0.05,
+   "shot": "medium",
+   "follow": null,
+   "pos": [
+    0.25,
+    2.1,
+    3.7
+   ],
+   "look": [
+    0,
+    1.45,
+    0
+   ],
+   "dur": 3.0,
+   "ease": "sine.inOut"
+  }
+ ],
+ "events": [
+  {
+   "t": 0.05,
+   "key": "N",
+   "act": {
+    "anim": "push_glasses"
+   }
+  }
+ ]
+}

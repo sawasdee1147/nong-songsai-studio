@@ -1,0 +1,59 @@
+{
+ "mood": "warm",
+ "motion": true,
+ "cast": {
+  "M": {"kind": "monkey", "eye": "wary", "mo": "grin"},
+  "B": {"kind": "monkey", "young": true, "mo": "smile"}
+ },
+ "lines": [
+  {"cap": "ลิงตัวนั้น ยิ้มให้คุณทำไม?", "silent": 2.4, "clock": {"t": "15:35", "s": "ตลาดลพบุรี (สมมติ)"},
+   "scene": {"bg3d": "market",
+     "chars": [
+       {"who": "M", "id": "M1", "x": 0.2, "z": -1.0, "face": "front", "look": "front"},
+       {"who": "N", "x": -1.25, "z": 0.9, "face": "back", "hold": "bag", "pose": {"eye": "up", "brow": "up", "mo": "o", "ah": "?"}}
+     ],
+     "cam": {"follow": "M1", "from": {"pos": [0.35, 1.0, 1.5], "look": [0, 0.9, 0]}, "pos": [1.1, 1.7, 3.6], "look": [-0.2, 0.9, 0], "dur": 2.2, "ease": "sine.inOut", "delay": 0.15}}},
+  {"cap": "ลิงสิบตัว กระโดดลงมา!", "silent": 2.0,
+   "scene": {"bg": "market_side", "trans": "punch", "push": 1.04,
+     "chars": [
+       {"who": "N", "x": 20, "y": 842, "w": 380, "face": "right", "hold": "bag",
+        "pose": {"arm": "belly", "eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig"}},
+       {"who": "M", "x": 420, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 600, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "x": 780, "y": 577, "w": 220, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "o"}}
+     ]},
+   "act": {"M": {"to": {"y": 1077}, "hop": 70, "dur": 0.55, "delay": 0.15, "face": "left"},
+           "N": {"react": "jump", "delay": 0.5}},
+   "sfx": [["thud", 0.7, -16]]},
+  {"cap": "*วิ่ง!!*", "silent": 2.4,
+   "scene": {"bg3d": "market", "trans": "whip",
+     "chars": [
+       {"who": "N", "x": 0, "z": 0, "face": "front", "gait": "run", "hold": "bag", "glow": true,
+        "pose": {"eye": "shock", "brow": "shock", "mo": "shock", "ah": "zig"}},
+       {"who": "M", "id": "M1", "x": 0.9, "z": -3.2, "face": "front", "gait": "run", "watch": "N", "pose": {"eye": "angry", "mo": "o"}},
+       {"who": "M", "id": "M2", "x": -1.0, "z": -4.4, "face": "front", "gait": "run", "watch": "N", "pose": {"eye": "norm", "mo": "o"}},
+       {"who": "M", "id": "M3", "x": 0.1, "z": -5.8, "face": "front", "gait": "run", "speed": 1.05, "watch": "N", "pose": {"eye": "norm", "mo": "o"}}
+     ],
+     "cam": {"shot": "front", "from": {"shot": "front", "z": 1.35}, "dur": 0.7}}},
+  {"cap": "อย่าชูถุงให้ลิงเห็น!", "rule": true, "silent": 2.4,
+   "act": {"N": {"look": "back", "pose": {"arm": "raise"}},
+           "M1": {"by": {"z": 3.4}, "hop": 1.1, "dur": 0.8, "delay": 0.6, "stop": false}},
+   "cam": {"shot": "front", "orbit": -28, "dur": 0.9}},
+  {"cap": "ลิงตามของกิน", "silent": 2.4,
+   "card": {"k": "ลิงที่ตามคนเพราะของกิน", "n": "65.5", "u": "%", "src": "Sha et al. 2009 (ข้อมูลเดโม)"},
+   "scene": {"bg": "market_side", "trans": "fade", "push": 1.04,
+     "chars": [
+       {"who": "M", "x": 600, "y": 606, "w": 200, "face": "left", "watch": "N", "pose": {"eye": "norm", "mo": "smile"}},
+       {"who": "N", "x": 160, "y": 842, "w": 380, "face": "right", "hold": "bag", "pose": {"arm": "shrug", "eye": "side", "brow": "worry", "mo": "flatlow", "ah": "droop"}}
+     ]}},
+  {"cap": "ยิ้มยิงฟัน แปลว่าลิงกำลังกลัว!", "silent": 2.4,
+   "scene": {"bg3d": "market", "trans": "punch",
+     "chars": [
+       {"who": "M", "id": "M1", "x": 0, "z": 0, "face": "front", "look": "front"},
+       {"who": "B", "x": 0.85, "z": -0.3, "face": -20, "react": "tilt"},
+       {"who": "N", "x": -1.5, "z": -0.9, "face": 110, "gait": "crouch", "hold": "shirt_peek", "glow": true, "pose": {"arm": "belly", "eye": "spark", "brow": "none", "mo": "grin", "ah": "!"}}
+     ],
+     "cam": {"follow": "M1", "from": {"pos": [0.2, 0.9, 1.6], "look": [0, 0.85, 0]}, "pos": [0.9, 1.5, 3.3], "look": [-0.3, 0.8, 0], "dur": 2.0, "delay": 0.3}}},
+  {"cap": "รู้เรื่องทั้งหมดแล้ว", "silent": 0.8, "outro": true, "outro3d": true}
+ ]
+}

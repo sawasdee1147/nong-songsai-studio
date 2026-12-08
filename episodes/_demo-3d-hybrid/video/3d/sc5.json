@@ -1,0 +1,82 @@
+{
+ "bg3d": "market",
+ "dur": 2.957,
+ "cast": {
+  "N": {},
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "chars": [
+  {
+   "who": "M",
+   "id": "M1",
+   "x": 0,
+   "z": 0,
+   "face": "front",
+   "look": "front"
+  },
+  {
+   "who": "B",
+   "x": 0.85,
+   "z": -0.3,
+   "face": -20,
+   "react": "tilt"
+  },
+  {
+   "who": "N",
+   "x": -1.5,
+   "z": -0.9,
+   "face": 110,
+   "gait": "crouch",
+   "hold": "shirt_peek",
+   "glow": true,
+   "pose": {
+    "arm": "belly",
+    "eye": "spark",
+    "brow": "none",
+    "mo": "grin",
+    "ah": "!"
+   }
+  }
+ ],
+ "props": [],
+ "cams": [
+  {
+   "follow": "M1",
+   "from": {
+    "pos": [
+     0.2,
+     0.9,
+     1.6
+    ],
+    "look": [
+     0,
+     0.85,
+     0
+    ]
+   },
+   "pos": [
+    0.9,
+    1.5,
+    3.3
+   ],
+   "look": [
+    -0.3,
+    0.8,
+    0
+   ],
+   "dur": 2.0,
+   "delay": 0.3,
+   "t": 0
+  }
+ ],
+ "events": []
+}

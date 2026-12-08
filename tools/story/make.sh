@@ -11,6 +11,19 @@ python3 tools/audio/assemble.py "$EP/audio/raw" "$EP/audio" --script "$EP/script
 python3 tools/story/cues.py "$EP"
 python3 tools/audio/mix.py "$EP/audio/voice.wav" "$EP/audio/sfx_cues.json" "$EP/audio/mix.wav" --tail "$TAIL" --bed "sfx/bed_$MOOD.wav"
 python3 tools/story/build.py "$EP"
+# ช็อต 3D (ฉาก "bg3d"): build.py เขียนสเปกไว้ที่ video/3d/*.json -> เรนเดอร์เป็น video/assets/3d/*.mp4 (ข้ามถ้า hash เดิม)
+if ls "$EP"/video/3d/*.json >/dev/null 2>&1; then
+  for SP in "$EP"/video/3d/*.json; do
+    N3=$(basename "$SP" .json); MP="$EP/video/assets/3d/$N3.mp4"
+    H3=$(cat "$SP" tools/story3d/*.js character/kid.js | sha1sum | cut -c1-16)
+    if [ -f "$MP" ] && [ "$(cat "$EP/video/3d/$N3.hash" 2>/dev/null)" = "$H3" ]; then echo "3D $N3: ใช้ไฟล์เดิม"; continue; fi
+    S0=$(date +%s.%N)
+    node tools/story3d/render.mjs --spec "$SP" --out "$MP" 2>&1 | grep -E "^done|pageerror|Error" || true
+    [ -f "$MP" ] || { echo "❌ เรนเดอร์ 3D $N3 ไม่สำเร็จ"; exit 1; }
+    echo "$H3" > "$EP/video/3d/$N3.hash"
+    python3 -c "import json;d=json.load(open('$SP'))['dur'];e=$(date +%s.%N)-$S0;print(f'3D $N3: {d:.2f} วิคลิป ใช้ {e:.0f} วิ ({e/d:.1f} วิ/วิคลิป)')"
+  done
+fi
 cd "$EP/video"
 [ -f hyperframes.json ] || cp "$R/episodes/EP002-own-voice/video/hyperframes.json" .
 hyperframes lint . | tail -3

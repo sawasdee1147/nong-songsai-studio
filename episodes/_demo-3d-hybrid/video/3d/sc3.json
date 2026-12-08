@@ -1,0 +1,119 @@
+{
+ "bg3d": "market",
+ "dur": 5.814,
+ "cast": {
+  "N": {},
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "chars": [
+  {
+   "who": "N",
+   "x": 0,
+   "z": 0,
+   "face": "front",
+   "gait": "run",
+   "hold": "bag",
+   "glow": true,
+   "pose": {
+    "eye": "shock",
+    "brow": "shock",
+    "mo": "shock",
+    "ah": "zig"
+   }
+  },
+  {
+   "who": "M",
+   "id": "M1",
+   "x": 0.9,
+   "z": -3.2,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "angry",
+    "mo": "o"
+   }
+  },
+  {
+   "who": "M",
+   "id": "M2",
+   "x": -1.0,
+   "z": -4.4,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  },
+  {
+   "who": "M",
+   "id": "M3",
+   "x": 0.1,
+   "z": -5.8,
+   "face": "front",
+   "gait": "run",
+   "speed": 1.05,
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  }
+ ],
+ "props": [],
+ "cams": [
+  {
+   "shot": "front",
+   "from": {
+    "shot": "front",
+    "z": 1.35
+   },
+   "dur": 0.7,
+   "t": 0
+  },
+  {
+   "shot": "front",
+   "orbit": -28,
+   "dur": 0.9,
+   "t": 2.663
+  }
+ ],
+ "events": [
+  {
+   "t": 2.663,
+   "key": "N",
+   "act": {
+    "look": "back",
+    "pose": {
+     "arm": "raise"
+    }
+   },
+   "tend": 5.214
+  },
+  {
+   "t": 3.263,
+   "key": "M1",
+   "act": {
+    "by": {
+     "z": 3.4
+    },
+    "hop": 1.1,
+    "dur": 0.8,
+    "delay": 0.6,
+    "stop": false
+   },
+   "tend": 5.214
+  }
+ ]
+}

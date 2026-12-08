@@ -1,0 +1,75 @@
+{
+  "sample_rate": 44100,
+  "tempo": 1.2,
+  "total": 16.041,
+  "gap_range": [
+    0.2,
+    0.22
+  ],
+  "max_line": 4.5,
+  "lines": [
+    {
+      "index": 1,
+      "text": "ลิงตัวนั้น ยิ้มให้คุณทำไม?",
+      "start": 0.0,
+      "end": 2.4,
+      "duration": 2.4,
+      "silent": true
+    },
+    {
+      "index": 2,
+      "text": "ลิงสิบตัว กระโดดลงมา!",
+      "start": 2.606,
+      "end": 4.606,
+      "duration": 2.0,
+      "silent": true,
+      "gap_before": 0.206
+    },
+    {
+      "index": 3,
+      "text": "วิ่ง!!",
+      "start": 4.809,
+      "end": 7.209,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.203
+    },
+    {
+      "index": 4,
+      "text": "อย่าชูถุงให้ลิงเห็น!",
+      "start": 7.422,
+      "end": 9.822,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.213
+    },
+    {
+      "index": 5,
+      "text": "ลิงตามของกิน",
+      "start": 10.023,
+      "end": 12.423,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.201
+    },
+    {
+      "index": 6,
+      "text": "ยิ้มยิงฟัน แปลว่าลิงกำลังกลัว!",
+      "start": 12.634,
+      "end": 15.034,
+      "duration": 2.4,
+      "silent": true,
+      "gap_before": 0.211
+    },
+    {
+      "index": 7,
+      "text": "รู้เรื่องทั้งหมดแล้ว",
+      "start": 15.241,
+      "end": 16.041,
+      "duration": 0.8,
+      "silent": true,
+      "gap_before": 0.207
+    }
+  ],
+  "too_long": []
+}

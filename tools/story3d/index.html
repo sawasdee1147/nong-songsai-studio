@@ -1,17 +1,30 @@
-<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<!-- kid.js (character/) ให้ฟังก์ชันสีหน้า eyes()/brows()/mouth() ชุดเดียวกับ 2.5D — render.mjs เสิร์ฟที่ /kid.js -->
+<script src="./kid.js"></script></head>
 <body><script type="module">
 import { THREE } from "./lib.js";
 const q = new URLSearchParams(location.search);
 const W = +(q.get("w") || 1080), H = +(q.get("h") || 1920);
-const mod = await import("./" + (q.get("scene") || "demo-chase") + ".js");
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
-const ctx = mod.build(scene);
-window.DURATION = mod.DURATION;
-window.renderAt = (t) => { mod.update(ctx, t, camera); renderer.render(scene, camera); return true; };
-window.renderAt(0);
-if (q.get("play")) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % mod.DURATION); requestAnimationFrame(loop); }; loop(); }
-window.READY = true;
+window.renderer = renderer;
+if (q.get("poses")) {                       // แผ่นท่า 3D (poses.js)
+  const m = await import("./poses.js"); await m.run(renderer); window.READY = true;
+} else {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
+  let mod, ctx;
+  if (q.get("spec")) {                      // ช็อตจาก story.json (build.py -> video/3d/scN.json)
+    mod = await import("./shot.js");
+    const spec = await (await fetch(q.get("spec"))).json();
+    ctx = mod.build(scene, spec); window.DURATION = spec.dur;
+  } else {
+    mod = await import("./" + (q.get("scene") || "demo-chase") + ".js");
+    ctx = mod.build(scene); window.DURATION = mod.DURATION;
+  }
+  window.renderAt = (t) => { mod.update(ctx, t, camera); renderer.render(scene, camera); return true; };
+  window.renderAt(0);
+  if (q.get("play")) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(loop); }; loop(); }
+  window.READY = true;
+}
 </script></body></html>

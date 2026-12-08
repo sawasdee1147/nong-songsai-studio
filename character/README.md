@@ -146,3 +146,50 @@
 | ฉาก `market_side` | `"scene":{"bg":"market_side","track":160}` | ตลาดลพบุรีบ่าย เลื่อน 4 ชั้น · หลังคาผ้าใบ y 900 · พื้น y 1400 |
 | พร็อพ | `{"p":"fruit_stall","x":600,"y":780,"w":560,"scroll":true}` · `{"p":"umbrella","x":250,"y":560,"w":520,"front":true}` · `{"p":"snack_bag",...}` | แผงผลไม้ / ร่มตลาด (มุดหลบ) / ถุงขนม |
 ดูตัวอย่างครบทุก key: `episodes/_demo-market/story.json`
+
+## ตัวละคร 3D (เพิ่ม 2026-12-08 — แบบผสม EP009 / ฟูล 3D EP010)
+`tools/story3d/actors.js` — `kid3d(cast)` / `monkey3d(cast)` ปั้นจากทรงพื้นฐาน + เงาการ์ตูน 3 ขั้น + เส้นขอบเข้ม (#2B2B2B)
+**สีหน้าวาดด้วยฟังก์ชันเดียวกับ 2.5D** (`eyes()` `brows()` `mouth()` ใน kid.js) แปะเป็นผิวบนทรงกลมหัว → ทุกค่า eye/brow/mo ได้หน้าตาตรงกับ 2.5D ทันที และถ้าแก้ kid.js สีหน้า 3D เปลี่ยนตาม
+แขน/ขาเป็นท่อโค้ง (rubber-hose) ไปหาตำแหน่งมือ/เท้า · ผมเป็นหมวกครอบที่มีไรผม (หน้าม้าหยัก / ลงถึงหู / ท้ายทอย) → หันข้าง/หันหลังมองยังเห็นหน้า (แก้ปัญหาเดิม "ผมดำบังหน้า")
+แผ่นท่าทั้งหมด: `episodes/_demo-3d-hybrid/poses.png` (สร้างใหม่: `node tools/story3d/render.mjs --poses <ไฟล์.png>`)
+
+### key ที่ใช้ได้ใน 3D (ชื่อเดียวกับ 2.5D)
+| กลุ่ม | ค่า |
+|---|---|
+| `eye` | norm up smug shock spark laugh side wink cool sad blink sleep creepy (กะพริบเองอัตโนมัติ) |
+| `brow` | norm smug up shock worry cool none |
+| `mo` | smile o smirk shock grin tongue flat flatlow wobble |
+| `ah` | ? ! zig droop heart none (แกว่งตามก้าว) |
+| `gl` / `gdy` / `glint` | norm glare askew down none · เลื่อนแว่น · ประกายดาวบนเลนส์ |
+| `arm` / `push` | down chin up point belly shrug cover left raise raise_l · push 0–1 (นิ้วแตะสะพานแว่น) |
+| `tilt` / `htilt` | เอียงตัว / เอียงหัว (องศา) |
+| ท่าสำเร็จรูป | สงสัย, กวนๆ, ตกใจ, ปิ๊ง!, หัวเราะ, แลบลิ้น, มองข้ามแว่น, ดันแว่น, เขินๆ — ใช้ options ในตาราง preset ด้านบนได้ตรงๆ |
+| ท่าปิดดันแว่น | `"act":{"N":{"anim":"push_glasses"}}` (จังหวะเดียวกับ pushGlassesPose) หรือ `"outro3d": true` ที่บรรทัด outro |
+| `gait` | idle walk run sneak backstep crouch air — เดิน/วิ่งจริงไปตามทิศที่หัน (`"stay":true` = ย่ำอยู่กับที่) |
+| `react` | jump trip(ล้ม ค้างจน act ถัดไปจึงลุก) look pant tilt |
+| `look` | back (หันไม่สุด+บิดตัว ให้หน้ายังหันมาทางกล้อง) front(มองกล้อง) left right around ตัวเลข -1..1 |
+| `hold` / `glow` | bag shirt shirt_peek · ประกาย (วงแสง + ดาว) |
+| `pant` / `sweat` | หอบ + เหงื่อหยด |
+| cast อื่น | skin (nong light tan dark ghost hex) · hair (nong short spiky long bun bald) · hairColor · top · pocket · strings · gl:"none" ah:"none" |
+| ลิง | eye norm angry shock wary big blink · mo smile o grin (ยิ้มยิงฟันแบบกลัว: คิ้วกังวล เหงื่อ ตัวหดเมื่อนั่ง) · young · gait idle(นั่ง) walk run air · watch (หันหัวตามถุงของเป้า ทั้งซ้ายขวา/ก้มเงย) · scatter · tilt |
+
+### ใน story.json
+ใส่ `"bg3d"` แทน `"bg"` ในฉาก → ช็อตนั้นเป็น 3D (ซับ ป้ายแดง การ์ด นาฬิกา trans flicker ของ build.py ซ้อนบนตามเดิม) ดูสคีมาเต็มที่ docstring `tools/story/build.py` หัวข้อ "ช็อต 3D"
+```json
+{"cap": "*วิ่ง!!*", "scene": {"bg3d": "market", "trans": "whip",
+   "chars": [{"who":"N","x":0,"z":0,"face":"front","gait":"run","hold":"bag","glow":true,"pose":{"eye":"shock","mo":"shock","ah":"zig"}},
+             {"who":"M","id":"M1","x":0.9,"z":-3.2,"face":"front","gait":"run","watch":"N"}],
+   "cam": {"shot":"front","from":{"shot":"front","z":1.35},"dur":0.7}}},
+{"cap": "อย่าชูถุงให้ลิงเห็น!", "rule": true,
+ "act": {"N":{"look":"back","pose":{"arm":"raise"}}, "M1":{"by":{"z":3.4},"hop":1.1,"dur":0.8,"delay":0.6,"stop":false}},
+ "cam": {"shot":"front","orbit":-28,"dur":0.9}}
+```
+พิกัด 3D เป็นหน่วยโลก (x ซ้าย-ขวาจอ, z + เข้าหากล้อง; น้องสงสัยสูง ~2.2) ไม่ใช่พิกเซล · มุมกล้อง `shot`: front close medium wide side behind low top ots
+
+### ยังขาดสำหรับฟูล 3D (EP010)
+1. **ฉาก 3D มีแค่ `market` และ `cream`** — ฉากใน scenes.js ที่ยังไม่มีแบบ 3D: `bedroom_night` `bedroom_day` `dark` `street_night` `pore_zoom(_empty)` · ลิฟต์ทั้งชุด `elevator_inside/lit(_ชั้น)` `elevator_shaft(_labels/_cables/_brake/_sheave/_cw)` `elevator_hatch_up(_knock/_open)` `elevator_pit` `lobby_police` · `soi_night(_dark)` `soi_side` `store_inside(_dark)` · `market_side` (ใช้ `market` แทนได้ แต่ไม่มีหลังคาผ้าใบต่อเนื่อง/พระปรางค์)
+2. **พร็อพ 3D ที่ยังไม่มี:** `pole` (เสาไฟ) — มีแล้ว: fruit_stall umbrella shophouse snack_bag crates bin
+3. **ตัวละครพิเศษที่ยังไม่มีใน 3D:** `hat` guard/helmet, `lamp`, `mannequin`, `silhouette`, ตาแบบหุ่น
+4. **เอฟเฟกต์ที่ยังผูกกับ 2.5D:** `jumpscare` (ทั้งแบบพุ่งเต็มจอและแบบโผล่จากช่อง `peek`), `lying` + ผ้าห่ม, `behind_glass`, `struggle`, ไฟสลับสี `fx-pulse` / ไฟฉุกเฉินลิฟต์ที่ดับตาม `flicker` (ตอนนี้ flicker เป็นแค่หรี่จอทับวิดีโอ 3D)
+5. **ปากขยับตอนพูด** ยังไม่มีทั้ง 2.5D/3D · ลิงยังไม่มี `fur`/`face` หลายแบบในแผ่นท่า (ใส่สีได้แล้ว)
+6. **ความเร็วเรนเดอร์** ~10 วิ ต่อ 1 วิคลิป (CPU SwiftShader) → คลิปฟูล 3D 90 วิ ≈ 15 นาที/รอบ (make.sh แคชช็อตที่ไม่เปลี่ยน)

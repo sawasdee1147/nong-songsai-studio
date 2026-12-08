@@ -29,7 +29,7 @@ export function flat(color) {
 
 // เส้นขอบ: ดันจุดออกตาม normal (ทรงโค้ง) — ความหนาคงที่ในหน่วยโลก
 const outlineMats = new Map();
-function outlineMat(w) {
+export function outlineMat(w) {
   const k = w.toFixed(3);
   if (!outlineMats.has(k)) {
     outlineMats.set(k, new THREE.ShaderMaterial({

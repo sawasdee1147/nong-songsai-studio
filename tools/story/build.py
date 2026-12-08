@@ -105,6 +105,26 @@ story.json (ย่อ):
      eye "wary" (ตาเล็กระแวง) | "big" (ตาโตใส) · "young": true = ลูกลิงหัวโตตาโต · กะพริบตาเองเมื่อ motion
      ตัวอย่าง cast: "M": {"kind":"monkey","eye":"wary","mo":"grin"}, "B": {"kind":"monkey","young":true}
   ข้อจำกัด: ตัวละครที่ peek/lying/behind_glass ยังเป็นแบบเดิม (ไม่เคลื่อนไหว) · ทุกท่าเป็นเฟรมที่วาดล่วงหน้า 16 จังหวะ/รอบ
+ช็อต 3D (เพิ่ม 2026-12-08) — แบบผสม: ฉากใดใส่ "bg3d" แทน "bg" = ช็อตนั้นเป็น 3D ทั้งช็อต (tools/story3d/) ไม่ใส่ = เหมือนเดิมทุกไบต์
+  "scene": {"bg3d": "market", "trans": "whip",                       # ฉาก 3D: "market" (ตลาด ถนนตามแนว z) | "cream" (สตูดิโอครีม)
+            "chars": [{"who":"N","x":0,"z":0,"face":"front","gait":"run","hold":"bag","glow":true,"pose":{"eye":"shock","mo":"shock","ah":"zig"}},
+                      {"who":"M","id":"M1","x":0.9,"z":-3.2,"face":"front","gait":"run","watch":"N"}],
+            "props": [{"p":"umbrella","x":-1.5,"z":2,"rot":0}],    # fruit_stall umbrella shophouse snack_bag crates bin (x z y rot scale seed)
+            "cam": {"shot":"front","follow":"N","from":{"shot":"front","z":1.35},"dur":.7}}
+  บรรทัดถัดไปในฉากเดียวกัน: "act" (key ชุดเดียวกับ 2.5D) + "cam" (เปลี่ยนมุมกลางฉาก) -> แปลงเป็นเหตุการณ์ในช็อต 3D ตามเวลาใน timings.json
+  พิกัด 3D: หน่วยโลก (น้องสงสัยสูง ~2.2) · x ซ้าย/ขวาจอ, z เข้าหากล้อง(+)/ออกห่าง(-) · "y" = ยืนบนที่สูง (โต๊ะ 0.9, ร่ม 2.4)
+    "face": "front"(หันหากล้อง) | "back" | "left" | "right" | องศา · ไม่ใช้ x/y/w แบบพิกเซลของ 2.5D
+  ท่า/สีหน้า: "pose" ใช้ key เดียวกับ kid() ทุกตัว (eye brow mo ah gl arm push gdy glint tilt) · ลิง eye/mo/young เหมือน 2.5D
+  การเคลื่อนไหว: gait idle walk run sneak backstep crouch air — gait ที่เดินได้ = เดินจริงไปตามทิศที่หัน (วิ่ง ~4.2 หน่วย/วิ) · "stay": true = ย่ำอยู่กับที่
+    "speed" "to":{"x","z","y"} "by":{"x","z"} "exit":"left|right|front|back" "hop": สูง(หน่วยโลก ~1) "stop":false "dur" "delay" "ease"
+    "look": back|front(มองกล้อง)|left|right|around|-1..1 · "react": jump|trip|look|pant|tilt · "watch":"N" · "scatter":{"keep":[..]}
+    "hold": bag|shirt|shirt_peek · "glow" · "pant" · "enter": "left|right|front|back" (เดินเข้าฉาก) · "anim": "push_glasses" (ท่าดันแว่นตามเวลา)
+  กล้อง "cam": {"shot": front(นำหน้าตัววิ่ง)|close|medium|wide|side|behind|low|top|ots, "follow": who/id (ค่าเริ่ม N; null = พิกัดโลก),
+    "pos":[x,y,z] "look":[x,y,z] (ระยะจากเป้า — แทนค่าของ shot), "orbit": องศาหมุนรอบเป้า, "z": ซูม, "dur" "ease" "delay", "from": {มุมเริ่ม}}
+  ซ้อนบนช็อต 3D ได้ตามเดิม: ซับ/rule/card/clock/flicker/trans/shake/next · "push" ค่าเริ่ม 1.0 (ใช้กล้อง 3D แทน)
+  ท่าปิด 3D: "outro3d": true (ที่บรรทัด outro หรือระดับ story) -> ดันแว่นในสตูดิโอครีม 3D ("outro_bg3d": ชื่อฉาก 3D อื่นได้)
+  เรนเดอร์: build.py เขียน video/3d/<scN>.json -> make.sh เรียก tools/story3d/render.mjs -> video/assets/3d/<scN>.mp4 (ข้ามถ้า hash เดิม)
+    ~10 วิ ต่อ 1 วิคลิป (SwiftShader 1080x1920) · ตัวอย่างครบ: episodes/_demo-3d-hybrid/story.json · แผ่นท่า: episodes/_demo-3d-hybrid/poses.png
 """
 import json, os, re, shutil, sys, html
 import flicker as FL
@@ -339,6 +359,34 @@ def track_keys(sc, i, j1, a, b, ramp=.5):
     if b > t: keys.append([t, b, D, D + v * (b - t), v, v])
     return [[fx(x) for x in k_] for k_ in keys]
 
+# ---------- ช็อต 3D (bg3d) — เพิ่ม 2026-12-08 ดูสคีมาใน docstring หัวข้อ "ช็อต 3D" ----------
+D3 = f"{OUT}/3d"
+if os.path.isdir(D3):  # สเปกเก่า (mp4 เก่าเก็บไว้เป็นแคช make.sh เทียบ hash เอง)
+    for f in os.listdir(D3):
+        if f.endswith(".json"): os.remove(f"{D3}/{f}")
+SHOTS3 = []
+def shot3d(name, a, b2, bg3d, chars, props, cams, events):
+    """เขียนสเปกช็อต 3D -> video/3d/<name>.json (make.sh เรนเดอร์เป็น assets/3d/<name>.mp4) คืน <video> ที่วางแทนฉาก 2.5D"""
+    os.makedirs(D3, exist_ok=True); os.makedirs(f"{A}/3d", exist_ok=True)
+    spec = {"bg3d": bg3d, "dur": fx(b2 - a), "cast": CAST, "chars": chars, "props": props, "cams": cams, "events": events}
+    json.dump(spec, open(f"{D3}/{name}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    SHOTS3.append(name)
+    return (f'<video id="{name}v" class="clip v3" src="assets/3d/{name}.mp4" data-start="{a:.3f}" data-duration="{b2 - a:.3f}" '
+            f'data-track-index="1" muted playsinline></video>')
+def scene3d(sid, sc, i, j1, a, b):
+    """ฉาก bg3d: ตัวละคร (scene.chars) + act/cam ทุกบรรทัดในฉาก -> เหตุการณ์ในช็อต 3D (เวลาเทียบต้นฉาก)"""
+    cams = ([{**sc["cam"], "t": 0}] if sc.get("cam") else [])
+    ev = []
+    for jj in range(i, j1):
+        if jj > i and "cam" in L[jj]: cams.append({**L[jj]["cam"], "t": fx(T[jj] - a)})
+        for key, A_ in (L[jj].get("act") or {}).items():
+            ev.append({"t": fx(max(0, T[jj] - a) + A_.get("delay", 0)), "key": key, "act": A_, "tend": fx(line_end(jj) - a)})
+    nxt_fade = 0.35 if any(scn[0] == j1 and scn[1].get("trans") == "fade" for scn in scenes) else 0
+    b2 = min(END, b + nxt_fade + .25)  # เผื่อช่วงซ้อนตอนเปลี่ยนช็อต
+    oi_ = next((jj for jj, ln in enumerate(L) if ln.get("outro")), None)
+    if oi_ is not None and i < oi_: b2 = min(b2, T[oi_] + .3)  # ท่าปิดทับเต็มจอ -> ไม่ต้องเรนเดอร์ 3D ใต้ท่าปิด
+    return shot3d(sid, a, b2, sc["bg3d"], sc.get("chars", []), sc.get("props", []), cams, ev)
+
 # ---------- ฉาก ----------
 scenes = []  # (sid, start_line, scene)
 for i, ln in enumerate(L):
@@ -356,7 +404,11 @@ for k, (i, sc) in enumerate(scenes):
     sid = f"sc{k + 1}"
     figs = ""; figs_g = ""  # figs_g = ตัวละครหลังกระจก (behind_glass)
     j1 = scenes[k + 1][0] if k + 1 < len(scenes) else len(L)
-    TRK = track_keys(sc, i, j1, a, b) if (sc.get("track") or any("track" in L[jj] for jj in range(i + 1, j1))) else None
+    is3 = bool(sc.get("bg3d"))
+    if is3:  # ช็อต 3D: วิดีโอแทนฉาก+ตัวละคร · ซับ/การ์ด/ป้าย/นาฬิกา/flicker/trans/shake ของ 2.5D ทำงานตามเดิม
+        v3 = scene3d(sid, sc, i, j1, a, b)
+        sc = {"bg": "__3d__", "push": sc.get("push", 1.0), **{kk: sc[kk] for kk in ("trans", "shake", "flicker") if kk in sc}}
+    TRK = track_keys(sc, i, j1, a, b) if not is3 and (sc.get("track") or any("track" in L[jj] for jj in range(i + 1, j1))) else None
     props_b, props_f = "", ""
     for pi_, pr in enumerate(sc.get("props", [])):  # พร็อพ (PROPS ใน scenes.js)
         MOTION["used"] = True
@@ -414,7 +466,7 @@ for k, (i, sc) in enumerate(scenes):
     if figs_g or bgn in FG_BGS: figs = f'{figs_g}<div class="fgw" data-fg="{bgn}"></div>{figs}'
     blanket = '<div class="blanket"></div>' if any(c.get("lying") for c in sc.get("chars", [])) else ""
     dim = f'<div class="dim" id="{sid}d"></div>' if k in FLK else ""
-    if TRK or props_b or props_f or sc.get("cam") or any("cam" in L[jj] for jj in range(i + 1, j1)) or sc.get("trans"):
+    if TRK or props_b or props_f or sc.get("cam") or (not is3 and any("cam" in L[jj] for jj in range(i + 1, j1))) or sc.get("trans"):
         MOTION["used"] = True
         dmin = min(min(x[2], x[3]) for x in TRK) if TRK else 0; dmax = max(max(x[2], x[3]) for x in TRK) if TRK else 0
         fast = bool(TRK) and max(abs(x[5]) for x in TRK) >= 350
@@ -435,13 +487,14 @@ for k, (i, sc) in enumerate(scenes):
                              f'tl.to("#{sid} .hh",{{y:0,rotation:0,duration:.2}},{t0 + n * .26:.3f});')
     else:
         H.append(f'<div class="L" id="{sid}"><div class="cam"><div class="bgw" data-bg="{sc.get("bg", "cream")}"></div>{figs}{blanket}</div>{dim}</div>')
+    if is3: H[-1] = H[-1].replace('<div class="bgw" data-bg="__3d__"></div>', v3, 1)
     for n, (j, v) in enumerate(FLK.get(k, [])):
         nj = FLK[k][n + 1][0] if n + 1 < len(FLK[k]) else None  # บรรทัด flicker ถัดไปในฉากเดียวกันมาแทนที่
         ev = FL.events(T[j], T[nj] - .05 if nj is not None else b, FL.opts(v, j))
         J.append(f'flk("#{sid}",{json.dumps([list(e) for e in ev])});')
     J.append(f'pulse("#{sid}",{a:.3f},{b:.3f});')
     tr = sc.get("trans") if k else None; b_ext = .35 if (k + 1 < len(scenes) and scenes[k + 1][1].get("trans") == "fade") else 0
-    cams = ([(a, sc["cam"])] if sc.get("cam") else []) + [(T[jj], L[jj]["cam"]) for jj in range(i + 1, j1) if "cam" in L[jj]]
+    cams = ([(a, sc["cam"])] if sc.get("cam") else []) + ([] if is3 else [(T[jj], L[jj]["cam"]) for jj in range(i + 1, j1) if "cam" in L[jj]])
     if cams:  # กล้อง: ซูม/แพนไปที่จุด (x,y) ของฉาก ให้จุดนั้นอยู่กลางจอ
         J.append(f'show("#{sid}",{a:.3f},{b + b_ext:.3f});')
         cz = [1.0, 540.0, 960.0]
@@ -472,7 +525,16 @@ for k, (i, sc) in enumerate(scenes):
 
 # ---------- ท่าปิด: น้องสงสัยดันแว่น (ภาพทีละ 1/15 วิ) ----------
 oi = next((i for i, ln in enumerate(L) if ln.get("outro")), None)
-if oi is not None:
+if oi is not None and (L[oi].get("outro3d") or S.get("outro3d")):  # ท่าปิดแบบ 3D: ดันแว่นในสตูดิโอครีม กล้องค่อยๆ ดันเข้า
+    t0 = T[oi]
+    ov = shot3d("outro", t0 - .05, END, L[oi].get("outro_bg3d", "cream"),
+                [{"who": "N", "x": 0, "z": 0, "face": "front"}], [],
+                [{"t": 0, "shot": "medium", "follow": None, "pos": [0.5, 2.1, 4.4], "look": [0, 1.25, 0]},
+                 {"t": .05, "shot": "medium", "follow": None, "pos": [0.25, 2.1, 3.7], "look": [0, 1.45, 0], "dur": 3.0, "ease": "sine.inOut"}],
+                [{"t": .05, "key": "N", "act": {"anim": "push_glasses"}}])
+    H.append(f'<div class="L" id="outro"><div class="cam">{ov}</div></div>')
+    J.append(f'show("#outro",{t0 - .05:.3f},{END:.3f});')
+elif oi is not None:
     t0 = T[oi]
     H.append(f'<div class="L" id="outro"><div class="bgw" data-bg="{L[oi].get("outro_bg", "cream")}"></div>'
              f'<div class="ch" id="op" style="left:250px;top:560px;width:580px;height:{round(580 * 400 / 260)}px"></div></div>')
@@ -559,6 +621,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#1B1E2E}
 .cap.rule div{background:#E23B3B;color:#fff;font-size:78px;border-width:7px;box-shadow:10px 10px 0 #2B2B2B}.cap.rule .y{color:#FFD84D}
 .w{white-space:nowrap}
 """
+if SHOTS3: CSS += ".v3{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}\n"
 
 MCSS = """.hh{position:absolute;inset:0}.hp,.rx,.wk{position:absolute;inset:0}.wk>.k{display:none}.wk>.k svg{overflow:visible}
 .pl{position:absolute;inset:0}.prop{position:absolute}.prop svg{width:100%;height:auto;overflow:visible}.spd{opacity:0}"""
@@ -682,4 +745,4 @@ function buildPush(sel,t0,dur){{
 tl.set({{}},{{}},{END});
 </script></body></html>"""
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(page)
-print(f"build ok: {len(scenes)} ฉาก, {len(L)} บรรทัด, {END:.2f}s -> {OUT}/index.html")
+print(f"build ok: {len(scenes)} ฉาก, {len(L)} บรรทัด, {END:.2f}s -> {OUT}/index.html" + (f" · ช็อต 3D {len(SHOTS3)}: {' '.join(SHOTS3)}" if SHOTS3 else ""))
