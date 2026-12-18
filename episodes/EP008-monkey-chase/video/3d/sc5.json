@@ -1,0 +1,148 @@
+{
+ "bg3d": "market",
+ "dur": 10.876,
+ "cast": {
+  "N": {},
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "K": {
+   "kind": "monkey",
+   "eye": "norm",
+   "mo": "smile"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "chars": [
+  {
+   "who": "M",
+   "id": "M1",
+   "x": 0.5,
+   "z": 0,
+   "face": "front",
+   "look": "front"
+  },
+  {
+   "who": "N",
+   "x": -1.6,
+   "z": -0.5,
+   "face": 70,
+   "gait": "crouch",
+   "hold": "shirt",
+   "pose": {
+    "arm": "belly",
+    "eye": "shock",
+    "brow": "shock",
+    "mo": "shock",
+    "ah": "zig"
+   }
+  }
+ ],
+ "props": [],
+ "cams": [
+  {
+   "follow": "M1",
+   "from": {
+    "pos": [
+     0.3,
+     0.9,
+     1.6
+    ],
+    "look": [
+     0,
+     0.8,
+     0
+    ]
+   },
+   "pos": [
+    0.9,
+    1.4,
+    3.6
+   ],
+   "look": [
+    -0.5,
+    0.7,
+    0
+   ],
+   "dur": 2.2,
+   "ease": "sine.inOut",
+   "t": 0
+  },
+  {
+   "follow": "M1",
+   "pos": [
+    0.3,
+    1.0,
+    1.8
+   ],
+   "look": [
+    0,
+    0.85,
+    0
+   ],
+   "dur": 2.0,
+   "t": 3.181
+  },
+  {
+   "shot": "medium",
+   "follow": "N",
+   "dur": 0.9,
+   "t": 6.937
+  }
+ ],
+ "events": [
+  {
+   "t": 0.75,
+   "key": "N",
+   "act": {
+    "react": "jump",
+    "delay": 0.7
+   },
+   "tend": 3.131
+  },
+  {
+   "t": 3.181,
+   "key": "N",
+   "act": {
+    "pose": {
+     "eye": "up",
+     "brow": "up",
+     "mo": "o",
+     "arm": "chin",
+     "ah": "?"
+    }
+   },
+   "tend": 6.887
+  },
+  {
+   "t": 7.737,
+   "key": "M1",
+   "act": {
+    "react": "tilt",
+    "delay": 0.8
+   },
+   "tend": 10.626
+  },
+  {
+   "t": 6.937,
+   "key": "N",
+   "act": {
+    "gait": "idle",
+    "pose": {
+     "eye": "spark",
+     "brow": "none",
+     "mo": "grin",
+     "ah": "!",
+     "arm": "point"
+    }
+   },
+   "tend": 10.626
+  }
+ ]
+}

@@ -1,0 +1,317 @@
+{
+ "bg3d": "market",
+ "dur": 26.338,
+ "cast": {
+  "N": {},
+  "M": {
+   "kind": "monkey",
+   "eye": "wary",
+   "mo": "grin"
+  },
+  "K": {
+   "kind": "monkey",
+   "eye": "norm",
+   "mo": "smile"
+  },
+  "B": {
+   "kind": "monkey",
+   "young": true,
+   "mo": "smile"
+  }
+ },
+ "chars": [
+  {
+   "who": "N",
+   "x": 0,
+   "z": 0.5,
+   "face": "front",
+   "gait": "run",
+   "hold": "bag",
+   "glow": true,
+   "pose": {
+    "eye": "shock",
+    "brow": "shock",
+    "mo": "shock",
+    "ah": "zig"
+   }
+  },
+  {
+   "who": "K",
+   "id": "K1",
+   "x": 0.9,
+   "z": -2.8,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  },
+  {
+   "who": "K",
+   "id": "K2",
+   "x": -1.0,
+   "z": -3.6,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  },
+  {
+   "who": "K",
+   "id": "K3",
+   "x": 0.2,
+   "z": -4.6,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  },
+  {
+   "who": "K",
+   "id": "K4",
+   "x": -0.7,
+   "z": -5.6,
+   "face": "front",
+   "gait": "run",
+   "watch": "N",
+   "pose": {
+    "eye": "norm",
+    "mo": "o"
+   }
+  }
+ ],
+ "props": [
+  {
+   "p": "umbrella",
+   "x": -2.2,
+   "z": 2.5
+  },
+  {
+   "p": "fruit_stall",
+   "x": 2.4,
+   "z": -0.5
+  }
+ ],
+ "cams": [
+  {
+   "shot": "front",
+   "from": {
+    "shot": "front",
+    "z": 1.35
+   },
+   "dur": 0.7,
+   "t": 0
+  },
+  {
+   "shot": "front",
+   "z": 1.1,
+   "dur": 0.7,
+   "t": 3.587
+  },
+  {
+   "shot": "side",
+   "dur": 0.8,
+   "t": 6.093
+  },
+  {
+   "shot": "front",
+   "z": 1.3,
+   "dur": 0.5,
+   "t": 9.378
+  },
+  {
+   "shot": "front",
+   "orbit": -25,
+   "dur": 1.4,
+   "t": 12.08
+  },
+  {
+   "shot": "medium",
+   "dur": 0.8,
+   "t": 15.366
+  },
+  {
+   "shot": "front",
+   "dur": 0.6,
+   "t": 22.49
+  }
+ ],
+ "events": [
+  {
+   "t": 3.587,
+   "key": "N",
+   "act": {
+    "look": "back"
+   },
+   "tend": 6.043
+  },
+  {
+   "t": 6.093,
+   "key": "N",
+   "act": {
+    "look": "back",
+    "speed": 1.2
+   },
+   "tend": 9.328
+  },
+  {
+   "t": 6.093,
+   "key": "K1",
+   "act": {
+    "by": {
+     "z": 1.5
+    },
+    "hop": 1.2,
+    "dur": 0.8,
+    "stop": false
+   },
+   "tend": 9.328
+  },
+  {
+   "t": 9.378,
+   "key": "N",
+   "act": {
+    "look": "back",
+    "speed": 1.2,
+    "pose": {
+     "eye": "shock",
+     "brow": "worry",
+     "mo": "o",
+     "ah": "?"
+    }
+   },
+   "tend": 12.03
+  },
+  {
+   "t": 12.08,
+   "key": "N",
+   "act": {
+    "by": {
+     "x": -1.0
+    },
+    "dur": 1.4,
+    "look": "back"
+   },
+   "tend": 15.316
+  },
+  {
+   "t": 12.38,
+   "key": "K1",
+   "act": {
+    "by": {
+     "x": -1.0
+    },
+    "dur": 1.4,
+    "delay": 0.3
+   },
+   "tend": 15.316
+  },
+  {
+   "t": 12.38,
+   "key": "K2",
+   "act": {
+    "by": {
+     "x": -1.0
+    },
+    "dur": 1.4,
+    "delay": 0.3
+   },
+   "tend": 15.316
+  },
+  {
+   "t": 15.366,
+   "key": "N",
+   "act": {
+    "gait": "idle",
+    "look": "back",
+    "pose": {
+     "arm": "raise",
+     "eye": "side",
+     "brow": "worry",
+     "mo": "flatlow",
+     "ah": "?"
+    }
+   },
+   "tend": 19.129
+  },
+  {
+   "t": 15.366,
+   "key": "K1",
+   "act": {
+    "gait": "idle"
+   },
+   "tend": 19.129
+  },
+  {
+   "t": 15.366,
+   "key": "K2",
+   "act": {
+    "gait": "idle"
+   },
+   "tend": 19.129
+  },
+  {
+   "t": 15.366,
+   "key": "K3",
+   "act": {
+    "gait": "idle"
+   },
+   "tend": 19.129
+  },
+  {
+   "t": 15.366,
+   "key": "K4",
+   "act": {
+    "gait": "idle"
+   },
+   "tend": 19.129
+  },
+  {
+   "t": 19.179,
+   "key": "N",
+   "act": {
+    "look": "front",
+    "glow": true,
+    "pose": {
+     "arm": "raise_l",
+     "eye": "up",
+     "brow": "up",
+     "mo": "o",
+     "ah": "?"
+    }
+   },
+   "tend": 22.44
+  },
+  {
+   "t": 22.49,
+   "key": "N",
+   "act": {
+    "pose": {
+     "arm": "chin",
+     "eye": "up",
+     "brow": "up",
+     "mo": "o",
+     "ah": "?"
+    }
+   },
+   "tend": 25.738
+  },
+  {
+   "t": 23.29,
+   "key": "K4",
+   "act": {
+    "react": "tilt",
+    "delay": 0.8
+   },
+   "tend": 25.738
+  }
+ ]
+}
