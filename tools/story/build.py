@@ -123,6 +123,8 @@ story.json (ย่อ):
     "pos":[x,y,z] "look":[x,y,z] (ระยะจากเป้า — แทนค่าของ shot), "orbit": องศาหมุนรอบเป้า, "z": ซูม, "dur" "ease" "delay", "from": {มุมเริ่ม}}
   ซ้อนบนช็อต 3D ได้ตามเดิม: ซับ/rule/card/clock/flicker/trans/shake/next · "push" ค่าเริ่ม 1.0 (ใช้กล้อง 3D แทน)
   ท่าปิด 3D: "outro3d": true (ที่บรรทัด outro หรือระดับ story) -> ดันแว่นในสตูดิโอครีม 3D ("outro_bg3d": ชื่อฉาก 3D อื่นได้)
+    "outro_cam": {"from": {"pos":[x,y,z],"look":[..]}, "pos":[..], "look":[..]} = มุมกล้องท่าปิด 3D (พิกัดโลก ตัวละครยืนที่ 0,0,0)
+      ค่าเริ่ม from pos [0.5,2.1,4.4] look [0,1.25,0] -> pos [0.25,2.1,3.7] look [0,1.45,0] · มีการ์ด "next" มุมบน -> ถอยกล้อง/ยกจุดมองให้หัวพ้นการ์ด
   เรนเดอร์: build.py เขียน video/3d/<scN>.json -> make.sh เรียก tools/story3d/render.mjs -> video/assets/3d/<scN>.mp4 (ข้ามถ้า hash เดิม)
     ~10 วิ ต่อ 1 วิคลิป (SwiftShader 1080x1920) · ตัวอย่างครบ: episodes/_demo-3d-hybrid/story.json · แผ่นท่า: episodes/_demo-3d-hybrid/poses.png
 """
@@ -526,11 +528,11 @@ for k, (i, sc) in enumerate(scenes):
 # ---------- ท่าปิด: น้องสงสัยดันแว่น (ภาพทีละ 1/15 วิ) ----------
 oi = next((i for i, ln in enumerate(L) if ln.get("outro")), None)
 if oi is not None and (L[oi].get("outro3d") or S.get("outro3d")):  # ท่าปิดแบบ 3D: ดันแว่นในสตูดิโอครีม กล้องค่อยๆ ดันเข้า
-    t0 = T[oi]
+    t0 = T[oi]; OC = L[oi].get("outro_cam") or S.get("outro_cam") or {}
     ov = shot3d("outro", t0 - .05, END, L[oi].get("outro_bg3d", "cream"),
                 [{"who": "N", "x": 0, "z": 0, "face": "front"}], [],
-                [{"t": 0, "shot": "medium", "follow": None, "pos": [0.5, 2.1, 4.4], "look": [0, 1.25, 0]},
-                 {"t": .05, "shot": "medium", "follow": None, "pos": [0.25, 2.1, 3.7], "look": [0, 1.45, 0], "dur": 3.0, "ease": "sine.inOut"}],
+                [{"t": 0, "shot": "medium", "follow": None, "pos": OC.get("from", {}).get("pos", [0.5, 2.1, 4.4]), "look": OC.get("from", {}).get("look", [0, 1.25, 0])},
+                 {"t": .05, "shot": "medium", "follow": None, "pos": OC.get("pos", [0.25, 2.1, 3.7]), "look": OC.get("look", [0, 1.45, 0]), "dur": 3.0, "ease": "sine.inOut"}],
                 [{"t": .05, "key": "N", "act": {"anim": "push_glasses"}}])
     H.append(f'<div class="L" id="outro"><div class="cam">{ov}</div></div>')
     J.append(f'show("#outro",{t0 - .05:.3f},{END:.3f});')
